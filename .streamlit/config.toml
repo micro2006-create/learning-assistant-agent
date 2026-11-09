@@ -1,0 +1,12 @@
+# Streamlit 服务配置
+[server]
+# 单文件上限（MB），需大于等于 .env 中的 MAX_FILE_MB
+maxUploadSize = 50
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1668dc"

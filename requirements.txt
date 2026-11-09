@@ -1,0 +1,27 @@
+# 学习助手 MVP 依赖
+# 安装：pip install -r requirements.txt
+# 建议安装成功后执行 pip freeze > requirements.lock.txt 锁定精确版本，便于他人复现
+
+# LangChain 生态
+langchain-core>=0.3.60,<0.4
+langchain-openai>=0.3.0,<0.4
+langchain-text-splitters>=0.3.0,<0.4
+langgraph>=0.2.50,<0.4
+
+# 向量库（直接使用官方 SDK，避免中间层版本耦合）
+chromadb>=0.5.0,<2.0
+
+# 文档解析
+pypdf>=5.0,<7.0
+charset-normalizer>=3.3,<4.0
+
+# Web UI
+streamlit>=1.40,<2.0
+
+# 配置与校验
+pydantic>=2.8,<3.0
+pydantic-settings>=2.4,<3.0
+python-dotenv>=1.0,<2.0
+
+# 测试
+pytest>=8.0,<9.0
