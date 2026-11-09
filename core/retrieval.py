@@ -88,12 +88,15 @@ def retrieve(question: str, k: int | None = None, doc_ids: list[str] | None = No
     embedder = get_embeddings()
 
     merged: dict[str, RetrievedChunk] = {}
+    first_vector: list[float] | None = None
     for query_text in queries:
         try:
             vector = embedder.embed_query(query_text)
         except Exception:
             log.exception("查询向量化失败: %s", query_text)
             continue
+        if first_vector is None:
+            first_vector = vector
         for chunk in vector_query(vector, k=settings.recall_k, doc_ids=doc_ids):
             existing = merged.get(chunk.chunk_id)
             if existing is None or chunk.score > existing.score:
@@ -113,8 +116,9 @@ def retrieve(question: str, k: int | None = None, doc_ids: list[str] | None = No
     if not candidates:
         return []
 
-    # 用第一条查询向量做 MMR（多查询时已按最高分合并）
-    first_vector = embedder.embed_query(queries[0])
+    # 多查询时已按最高分合并，这里用第一条查询向量做 MMR
+    if first_vector is None:
+        first_vector = embedder.embed_query(queries[0])
     selected = _mmr(candidates, first_vector, top_k, settings.mmr_lambda)
 
     for index, chunk in enumerate(selected, start=1):

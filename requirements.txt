@@ -1,27 +1,28 @@
-# 学习助手 MVP 依赖
+# 学习助手 MVP 依赖（直接依赖，版本与 requirements.lock.txt 中的解析结果一致）
 # 安装：pip install -r requirements.txt
-# 建议安装成功后执行 pip freeze > requirements.lock.txt 锁定精确版本，便于他人复现
+# 如需完全复现（含全部传递依赖的精确版本）：pip install -r requirements.lock.txt
+# 说明：版本锁定在 2026-11 实测可用的组合（Python 3.13 + Windows）。
 
 # LangChain 生态
-langchain-core>=0.3.60,<0.4
-langchain-openai>=0.3.0,<0.4
-langchain-text-splitters>=0.3.0,<0.4
-langgraph>=0.2.50,<0.4
+langchain-core==0.3.86
+langchain-openai==0.3.35
+langchain-text-splitters==0.3.11
+langgraph==0.3.34
 
 # 向量库（直接使用官方 SDK，避免中间层版本耦合）
-chromadb>=0.5.0,<2.0
+chromadb==1.5.9
 
 # 文档解析
-pypdf>=5.0,<7.0
-charset-normalizer>=3.3,<4.0
+pypdf==6.21.4
+charset-normalizer==3.5.2
 
 # Web UI
-streamlit>=1.40,<2.0
+streamlit==1.67.0
 
 # 配置与校验
-pydantic>=2.8,<3.0
-pydantic-settings>=2.4,<3.0
-python-dotenv>=1.0,<2.0
+pydantic==2.14.3
+pydantic-settings==2.16.2
+python-dotenv==1.2.4
 
 # 测试
-pytest>=8.0,<9.0
+pytest==8.4.2

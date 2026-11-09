@@ -15,7 +15,7 @@
 ### 1. 环境准备
 
 ```bash
-# 建议 Python 3.10+
+# 需要 Python 3.11+（Streamlit 1.67 的要求）
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -23,6 +23,8 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
+# 需要完全复现时（含全部传递依赖的精确版本）：
+# pip install -r requirements.lock.txt
 ```
 
 ### 2. 配置密钥
@@ -54,6 +56,9 @@ streamlit run app/streamlit_app.py
 run.ps1            # Windows
 ./run.sh           # macOS / Linux
 ```
+
+> Windows 若提示「禁止运行脚本」，可改用：
+> `powershell -ExecutionPolicy Bypass -File .\run.ps1`
 
 浏览器打开 http://localhost:8501 即可使用。
 
@@ -107,7 +112,8 @@ run.ps1            # Windows
 ├── logs/                     # app.log / error.log（git 忽略）
 ├── .streamlit/config.toml    # Streamlit 服务配置
 ├── .env.example              # 配置模板
-├── requirements.txt
+├── requirements.txt          # 直接依赖（精确版本）
+├── requirements.lock.txt     # 全量依赖锁文件（122 个包）
 └── run.ps1 / run.sh          # 一键启动
 ```
 
@@ -123,6 +129,7 @@ run.ps1            # Windows
 | 调检索效果 | 改 `.env` 的 `SCORE_THRESHOLD` / `TOP_K` / `CHUNK_SIZE`，调切块参数后需 reindex |
 | 改提示词 | 编辑 `core/prompts.py`，同步递增 `PROMPT_VERSION` |
 | 加新工具 | 在 `core/tools.py` 用 `@tool` 定义并加入 `TOOLS` 列表 |
+| 升级依赖 | 修改 `requirements.txt` 后重新生成锁文件并跑通 `pytest` |
 | 查看日志 | `logs/app.log`（全量）、`logs/error.log`（仅错误），按天轮转 |
 
 **重要约定**：
@@ -142,6 +149,9 @@ pytest -q
 
 测试默认不访问网络：去重、切块、引用校验、判分等纯逻辑全部可离线运行；
 调用真实模型的端到端验证请先配置 `.env` 后手动执行 `scripts/healthcheck.py`。
+
+测试覆盖：MD5 去重与注册表原子写、入库重复/类型/空文本分支、检索阈值与 MMR、
+引用合法性校验、拒答链路、出题判分与答案解析（约 20 个用例）。
 
 ---
 

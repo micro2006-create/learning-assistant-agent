@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from core.models import QuestionType, Quiz, QuizQuestion
-from core.quiz import _normalize_answer, format_quiz_text, grade_quiz
+pytest.importorskip("langchain_openai", reason="需要安装依赖后运行")
+
+from core.models import QuestionType, Quiz, QuizQuestion  # noqa: E402
+from core.quiz import _normalize_answer, format_quiz_text, grade_quiz  # noqa: E402
 
 
 def _quiz() -> Quiz:

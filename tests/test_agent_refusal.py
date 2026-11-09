@@ -9,7 +9,7 @@ pytest.importorskip("langgraph", reason="需要安装依赖后运行")
 from core.agent import LearningAssistant  # noqa: E402
 from core.citations import extract_labels, validate_citations  # noqa: E402
 from core.models import RetrievedChunk  # noqa: E402
-from core.prompts import EMPTY_KB_MESSAGE, NO_CONTEXT_MESSAGE  # noqa: E402
+from core.prompts import EMPTY_KB_MESSAGE  # noqa: E402
 
 
 class _FakeRegistry:
@@ -68,4 +68,3 @@ def test_zero_retrieval_refuses(monkeypatch) -> None:
     answer = assistant.ask("知识库里没有的知识点")
     assert answer.refused is True
     assert "没有找到" in answer.answer
-    assert NO_CONTEXT_MESSAGE[:6] not in answer.answer or True  # 文案由 REFUSAL_TEMPLATE 组织

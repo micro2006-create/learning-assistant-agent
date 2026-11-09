@@ -115,7 +115,6 @@ def ingest_file(data: bytes, filename: str, trace_id: str | None = None) -> Inge
             ) from exc
 
         # ---------- 落盘原始文件 + 登记 MD5（成功后才登记） ----------
-        save_upload(data, file_md5, filename, settings.upload_dir)
         record = DocumentRecord(
             doc_id=doc_id,
             file_md5=file_md5,
@@ -126,12 +125,13 @@ def ingest_file(data: bytes, filename: str, trace_id: str | None = None) -> Inge
             status=DocumentStatus.READY,
         )
         try:
+            save_upload(data, file_md5, filename, settings.upload_dir)
             registry.add(record)
         except Exception as exc:
-            log.exception("登记 MD5 失败，回滚向量: %s", filename)
+            log.exception("落盘或登记 MD5 失败，回滚向量: %s", filename)
             delete_by_doc(doc_id)
             raise IngestError(
-                f"登记 MD5 失败: {exc}",
+                f"登记入库信息失败: {exc}",
                 user_message="入库登记失败，已回滚本次写入，请稍后重试。",
             ) from exc
 

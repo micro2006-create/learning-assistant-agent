@@ -28,3 +28,15 @@ logs/*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 本地临时目录
+.tmp/
+.tmpuv/
+.uv-cache/
+pip-install-*/
+pip-unpack-*/
+pip-build-tracker-*/
+pip-ephem-wheel-cache-*/
+pip-target-*/
+pytest-cache-files-*/
+*.tmp

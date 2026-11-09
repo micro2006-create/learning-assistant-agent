@@ -22,7 +22,8 @@ log = get_logger(__name__)
 
 _client: chromadb.ClientAPI | None = None
 _collection: Any = None
-_lock = threading.Lock()
+# 可重入锁：get_collection() 持有锁时会再次进入 get_client()
+_lock = threading.RLock()
 
 # 余弦距离转相似度
 def _to_similarity(distance: float) -> float:
@@ -144,6 +145,9 @@ def query(
     for index, chunk_id in enumerate(ids):
         metadata = metadatas[index] or {}
         page = int(metadata.get("page", 0))
+        vector = embeddings[index] if index < len(embeddings) else None
+        if hasattr(vector, "tolist"):  # numpy 兼容
+            vector = vector.tolist()
         chunks.append(
             RetrievedChunk(
                 chunk_id=str(chunk_id),
@@ -153,7 +157,7 @@ def query(
                 page=page or None,
                 chunk_index=int(metadata.get("chunk_index", 0)),
                 score=_to_similarity(distances[index]),
-                embedding=embeddings[index] if index < len(embeddings) else None,  # type: ignore[call-arg]
+                embedding=vector,
             )
         )
     return chunks
