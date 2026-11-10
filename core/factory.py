@@ -32,7 +32,8 @@ QIANWEN_BASE_URL = "https://maas.qianwenaiapi.com/compatible-mode/v1"
 LLM_PRESETS: dict[str, dict[str, Any]] = {
     "qianwen": {"base_url": QIANWEN_BASE_URL, "model": "qwen3.8-flash"},
     "bailian": {"base_url": DASHSCOPE_BASE_URL, "model": "qwen-plus"},
-    "deepseek": {"base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat"},
+    # DeepSeek 官方 API：可用模型 deepseek-v4-pro / deepseek-flash（无 embedding 服务）
+    "deepseek": {"base_url": "https://api.deepseek.com/v1", "model": "deepseek-v4-pro"},
     "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini"},
     "custom": {},
 }

@@ -2,7 +2,7 @@
 
 工具设计原则：
 - 只暴露必要能力，收窄模型自由度（无联网、无代码执行）；
-- 检索结果通过 ContextVar 记录下来，供上层做引用合法性校验；
+- 检索结果记录下来，供上层做引用合法性校验；
 - 出题 / 批改 / 解析共享 QuizStore，通过 quiz_id 串联，答案不外发。
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from contextvars import ContextVar
+import threading
 
 from langchain_core.tools import tool
 
@@ -28,30 +28,34 @@ from utils.logger import get_logger
 
 log = get_logger(__name__)
 
-# 本次请求中所有被检索到的片段（联想记忆：Agent 多次调用工具时累积）
-_RETRIEVED: ContextVar[list[RetrievedChunk] | None] = ContextVar("retrieved_chunks", default=None)
+# 本次请求中所有被检索到的片段（Agent 可能多次调用工具，需要累积）
+# 注意：LangGraph 的工具节点可能在独立线程执行，ContextVar 无法跨线程传递，
+# 因此这里用「进程级列表 + 锁」。MVP 为单用户；多用户并发时需改为按 trace_id 隔离。
+_RETRIEVED: list[RetrievedChunk] = []
+_RETRIEVED_LOCK = threading.Lock()
 
 
 def reset_recorded_chunks() -> None:
-    _RETRIEVED.set([])
+    with _RETRIEVED_LOCK:
+        _RETRIEVED.clear()
 
 
 def record_chunks(chunks: list[RetrievedChunk]) -> None:
     """记录本次请求检索到的片段（按 chunk_id 去重，保留最高分）。"""
-    current = _RETRIEVED.get() or []
-    index = {chunk.chunk_id: pos for pos, chunk in enumerate(current)}
-    for chunk in chunks:
-        pos = index.get(chunk.chunk_id)
-        if pos is None:
-            current.append(chunk)
-            index[chunk.chunk_id] = len(current) - 1
-        elif chunk.score > current[pos].score:
-            current[pos] = chunk
-    _RETRIEVED.set(current)
+    with _RETRIEVED_LOCK:
+        index = {chunk.chunk_id: pos for pos, chunk in enumerate(_RETRIEVED)}
+        for chunk in chunks:
+            pos = index.get(chunk.chunk_id)
+            if pos is None:
+                _RETRIEVED.append(chunk)
+                index[chunk.chunk_id] = len(_RETRIEVED) - 1
+            elif chunk.score > _RETRIEVED[pos].score:
+                _RETRIEVED[pos] = chunk
 
 
 def get_recorded_chunks() -> list[RetrievedChunk]:
-    return list(_RETRIEVED.get() or [])
+    with _RETRIEVED_LOCK:
+        return list(_RETRIEVED)
 
 
 @tool

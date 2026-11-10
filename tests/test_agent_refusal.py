@@ -58,6 +58,7 @@ def test_detect_intent() -> None:
     assert detect_intent("帮我出3道关于机器学习相关的题目") == "quiz"
     assert detect_intent("批改一下我的答案") == "grade"
     assert detect_intent("解析第 1 题") == "explain"
+    assert detect_intent("解释一下第2题") == "explain"
     assert detect_intent("知识库有哪些文档") == "doc_list"
     assert detect_intent("什么是梯度下降？") == "qa"
 

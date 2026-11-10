@@ -40,7 +40,7 @@ log = get_logger(__name__)
 _DOC_LIST_KEYWORDS = ("有哪些文档", "哪些资料", "文档列表", "知识库里有什么", "列出文档", "列出所有文档")
 _QUIZ_KEYWORDS = ("出题", "出道", "题目", "练习题", "练习", "测验", "小测", "刷题", "考考", "考你", "出几道", "几道题")
 _GRADE_KEYWORDS = ("批改", "判分", "打分", "对答案", "我答", "我选", "作答", "答案对不对", "看看我答")
-_EXPLAIN_KEYWORDS = ("解析", "讲解", "错因", "为什么错", "讲讲这道")
+_EXPLAIN_KEYWORDS = ("解析", "讲解", "解释", "错因", "为什么错", "讲讲这道")
 
 # 模型主动拒答的常见表述：用于标记 refused（UI 与统计需要），不代表答案内容有误
 _REFUSAL_MARKERS = ("没有找到", "未找到", "无法回答", "无法确定", "没有足够", "资料不足", "无法提供")
@@ -167,8 +167,13 @@ class LearningAssistant:
             )
 
         # 引用校验（第二道防幻觉闸门）
+        # 仅对知识问答做校验：出题/批改/解析是工具返回的结构化结果，
+        # 其中的 [Sx] 是出题时记录的来源编号，不属于本轮检索结果，不能按伪造引用处理。
         recorded = get_recorded_chunks()
-        cleaned, used_labels, invalid_labels = validate_citations(raw_answer, recorded)
+        if intent == "qa":
+            cleaned, used_labels, invalid_labels = validate_citations(raw_answer, recorded)
+        else:
+            cleaned, used_labels, invalid_labels = raw_answer, set(), set()
         is_refusal_text = is_refusal_answer(cleaned)
         refused = False
         if invalid_labels and not used_labels:
