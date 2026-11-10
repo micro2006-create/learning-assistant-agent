@@ -1,0 +1,3 @@
+# 提示词文件路径（相对工程根目录）
+main_prompt_path: prompts/main_prompt.txt
+quiz_prompt_path: prompts/quiz_prompt.txt

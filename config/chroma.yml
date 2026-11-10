@@ -1,0 +1,18 @@
+# 向量库与知识库
+collection_name: learning_assistant
+persist_directory: chroma_db
+# 知识文件目录：把 PDF / TXT 放进来，或在页面上传
+data_path: data
+# 已入库文件的 MD5 记录（去重）
+md5_hex_store: md5.txt
+allow_knowledge_file_type: ["pdf", "txt"]
+
+# 切块
+chunk_size: 800
+chunk_overlap: 150
+separators: ["\n\n", "\n", "。", "！", "？", "；", "，", "、", " ", ""]
+
+# 检索
+k: 4
+# 余弦相似度阈值（0~1）：低于该值的片段丢弃，命中为空则拒答
+score_threshold: 0.3

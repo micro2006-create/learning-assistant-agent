@@ -1,0 +1,19 @@
+# 对话模型（DeepSeek 官方 / OpenAI 兼容）
+# deepseek-flash 就是 DSH 界面里显示的 DeepSeek-V4.1-Flash
+chat_provider: deepseek
+# 留空则使用上方 provider 的内置端点；自定义端点时才需要填写
+chat_base_url: ""
+chat_model_name: deepseek-flash
+chat_temperature: 0
+chat_timeout: 120
+
+# 嵌入模型
+# local = 本地 BGE（fastembed，离线、免费、不需要任何 Key）
+# 可选：qianwen / bailian / openai（使用对应平台的 API Key）
+embedding_provider: local
+embedding_base_url: ""
+embedding_model_name: BAAI/bge-small-zh-v1.5
+embedding_dims: 512
+embedding_cache_dir: data/models
+# 本地模型下载镜像（HuggingFace 直连不可用时使用）
+hf_endpoint: https://hf-mirror.com

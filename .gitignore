@@ -15,36 +15,21 @@ env/
 .env
 .streamlit/secrets.toml
 
-# 运行时数据
-data/uploads/*
-data/chroma/*
-data/md5_registry.json
-logs/*
-!data/uploads/.gitkeep
-!data/chroma/.gitkeep
-!logs/.gitkeep
+# 运行时数据（知识文件、向量库、去重记录、日志、本地嵌入模型）
+data/
+chroma_db/
+md5.txt
+logs/
 
-# 系统文件
-.DS_Store
-Thumbs.db
-desktop.ini
+# 临时 / 安装残留
+.tmp/
+pip-*/
+pytest-cache-files-*/
 
-# IDE
+# IDE / 系统
 .idea/
 .vscode/
 *.iml
-
-# 端到端冒烟测试临时目录
-.smoke/
-
-# 本地临时目录
-.tmp/
-.tmpuv/
-.uv-cache/
-pip-install-*/
-pip-unpack-*/
-pip-build-tracker-*/
-pip-ephem-wheel-cache-*/
-pip-target-*/
-pytest-cache-files-*/
-*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
