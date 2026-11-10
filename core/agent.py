@@ -2,7 +2,8 @@
 
 职责：
 1. 用 LangGraph 预置的 ReAct Agent 绑定工具与系统提示词；
-2. 每轮问答前做一次廉价预检索：零命中直接拒答（不调用 LLM）；
+2. 先识别意图：知识问答才做廉价预检索，零命中直接拒答（不调 LLM）；
+   出题、批改、解析、文档列表等工具型请求直接交给 Agent；
 3. 运行后校验引用合法性，生成来源卡片与置信度；
 4. 全链路日志（trace_id、片段分数、耗时），便于回溯。
 """
@@ -35,11 +36,32 @@ from utils.logger import get_logger, set_trace_id
 
 log = get_logger(__name__)
 
-# 元问题：问“我有哪些文档”，不应因为向量检索无结果而拒答
-_META_KEYWORDS = ("有哪些文档", "哪些资料", "文档列表", "知识库里有什么", "列出了", "列出文档")
+# 工具型意图关键词：这些请求不靠向量检索判断相关性，直接交给 Agent 调工具
+_DOC_LIST_KEYWORDS = ("有哪些文档", "哪些资料", "文档列表", "知识库里有什么", "列出文档", "列出所有文档")
+_QUIZ_KEYWORDS = ("出题", "出道", "题目", "练习题", "练习", "测验", "小测", "刷题", "考考", "考你", "出几道", "几道题")
+_GRADE_KEYWORDS = ("批改", "判分", "打分", "对答案", "我答", "我选", "作答", "答案对不对", "看看我答")
+_EXPLAIN_KEYWORDS = ("解析", "讲解", "错因", "为什么错", "讲讲这道")
 
 # 模型主动拒答的常见表述：用于标记 refused（UI 与统计需要），不代表答案内容有误
 _REFUSAL_MARKERS = ("没有找到", "未找到", "无法回答", "无法确定", "没有足够", "资料不足", "无法提供")
+
+
+def detect_intent(question: str) -> str:
+    """识别用户意图：doc_list / quiz / grade / explain / qa。
+
+    工具型意图不做「预检索零命中就拒答」，否则「帮我出 3 道题」这类指令
+    会因为和文档内容没有字面相似度而被误拒。
+    """
+    text = question or ""
+    if any(keyword in text for keyword in _DOC_LIST_KEYWORDS):
+        return "doc_list"
+    if any(keyword in text for keyword in _QUIZ_KEYWORDS):
+        return "quiz"
+    if any(keyword in text for keyword in _GRADE_KEYWORDS):
+        return "grade"
+    if any(keyword in text for keyword in _EXPLAIN_KEYWORDS):
+        return "explain"
+    return "qa"
 
 
 def _build_agent():
@@ -106,18 +128,20 @@ class LearningAssistant:
         if get_registry().count() == 0:
             return Answer(answer=EMPTY_KB_MESSAGE, refused=True, trace_id=trace_id, prompt_version=PROMPT_VERSION)
 
-        is_meta = any(keyword in question for keyword in _META_KEYWORDS)
+        intent = detect_intent(question)
 
-        # 预检索：零命中直接拒答（第一道防幻觉闸门，不产生 LLM 费用）
-        try:
-            chunks = retrieve(question)
-        except Exception:
-            log.exception("预检索失败")
-            chunks = []
-        record_chunks(chunks)
-        if not chunks and not is_meta:
-            log.info("预检索零命中，直接拒答: %s", question)
-            return self._refuse(question, trace_id, start)
+        # 预检索仅用于知识问答；出题/批改/解析/文档列表由 Agent 调工具完成
+        chunks = []
+        if intent == "qa":
+            try:
+                chunks = retrieve(question)
+            except Exception:
+                log.exception("预检索失败")
+                chunks = []
+            record_chunks(chunks)
+            if not chunks:
+                log.info("预检索零命中，直接拒答: %s", question)
+                return self._refuse(question, trace_id, start)
 
         # 组装历史消息（只保留最近 3 轮）
         messages = []
@@ -152,7 +176,7 @@ class LearningAssistant:
             return self._refuse(question, trace_id, start)
         if invalid_labels:
             cleaned += UNGROUNDED_WARNING
-        elif not used_labels and not is_meta and not is_refusal_text:
+        elif intent == "qa" and not used_labels and not is_refusal_text:
             cleaned += CITATION_WARNING
         if is_refusal_text and not used_labels:
             # 模型依据提示词主动拒答：内容已说明原因，标记 refused 供 UI/统计使用
@@ -160,11 +184,20 @@ class LearningAssistant:
             log.info("模型主动拒答: trace=%s question=%s", trace_id, question)
 
         citations = build_citations(recorded, used_labels)
-        confidence = 0.0 if refused else compute_confidence(recorded, used_labels)
+        if refused:
+            confidence = 0.0
+        elif used_labels:
+            confidence = compute_confidence(recorded, used_labels)
+        elif recorded:
+            # 工具型回答（如出题）没有 [Sx] 引用，用检索片段平均分衡量参考资料质量
+            confidence = round(sum(chunk.score for chunk in recorded) / len(recorded), 4)
+        else:
+            confidence = 0.0
         latency = int((time.perf_counter() - start) * 1000)
         log.info(
-            "问答完成: trace=%s latency=%sms 引用=%s 置信度=%.3f refused=%s",
+            "问答完成: trace=%s intent=%s latency=%sms 引用=%s 置信度=%.3f refused=%s",
             trace_id,
+            intent,
             latency,
             sorted(used_labels),
             confidence,
