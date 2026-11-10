@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("langgraph", reason="需要安装依赖后运行")
 
-from core.agent import LearningAssistant  # noqa: E402
+from core.agent import LearningAssistant, is_refusal_answer  # noqa: E402
 from core.citations import extract_labels, validate_citations  # noqa: E402
 from core.models import RetrievedChunk  # noqa: E402
 from core.prompts import EMPTY_KB_MESSAGE  # noqa: E402
@@ -45,6 +45,12 @@ def test_validate_removes_invalid_labels() -> None:
     assert invalid == {"S9"}
     assert used == {"S1"}
     assert "[S9]" not in cleaned
+
+
+def test_is_refusal_answer() -> None:
+    assert is_refusal_answer("知识库中没有找到足够的相关信息。")
+    assert is_refusal_answer("无法回答这个问题。")
+    assert not is_refusal_answer("梯度下降是沿着梯度反方向更新参数 [S1]。")
 
 
 def test_empty_question(monkeypatch) -> None:

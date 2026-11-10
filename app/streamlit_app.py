@@ -80,7 +80,7 @@ def main() -> None:
             log.exception("知识库列表渲染失败")
             st.error("知识库列表加载失败。")
         st.divider()
-        if st.button("🧹 清空对话", use_container_width=True):
+        if st.button("🧹 清空对话", width="stretch"):
             st.session_state["messages"] = []
             st.rerun()
 

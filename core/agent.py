@@ -38,6 +38,9 @@ log = get_logger(__name__)
 # 元问题：问“我有哪些文档”，不应因为向量检索无结果而拒答
 _META_KEYWORDS = ("有哪些文档", "哪些资料", "文档列表", "知识库里有什么", "列出了", "列出文档")
 
+# 模型主动拒答的常见表述：用于标记 refused（UI 与统计需要），不代表答案内容有误
+_REFUSAL_MARKERS = ("没有找到", "未找到", "无法回答", "无法确定", "没有足够", "资料不足", "无法提供")
+
 
 def _build_agent():
     llm = get_llm()
@@ -76,6 +79,11 @@ def _extract_text(content) -> str:
                 parts.append(str(block.get("text", "")))
         return "\n".join(part for part in parts if part).strip()
     return str(content).strip()
+
+
+def is_refusal_answer(text: str) -> bool:
+    """判断模型输出是否为「主动拒答」：拒答模板的几种常见表述。"""
+    return any(marker in (text or "") for marker in _REFUSAL_MARKERS)
 
 
 class LearningAssistant:
@@ -137,17 +145,22 @@ class LearningAssistant:
         # 引用校验（第二道防幻觉闸门）
         recorded = get_recorded_chunks()
         cleaned, used_labels, invalid_labels = validate_citations(raw_answer, recorded)
+        is_refusal_text = is_refusal_answer(cleaned)
         refused = False
         if invalid_labels and not used_labels:
             log.warning("答案引用全部非法，按拒答处理: %s", sorted(invalid_labels))
             return self._refuse(question, trace_id, start)
         if invalid_labels:
             cleaned += UNGROUNDED_WARNING
-        elif not used_labels and not is_meta:
+        elif not used_labels and not is_meta and not is_refusal_text:
             cleaned += CITATION_WARNING
+        if is_refusal_text and not used_labels:
+            # 模型依据提示词主动拒答：内容已说明原因，标记 refused 供 UI/统计使用
+            refused = True
+            log.info("模型主动拒答: trace=%s question=%s", trace_id, question)
 
         citations = build_citations(recorded, used_labels)
-        confidence = compute_confidence(recorded, used_labels)
+        confidence = 0.0 if refused else compute_confidence(recorded, used_labels)
         latency = int((time.perf_counter() - start) * 1000)
         log.info(
             "问答完成: trace=%s latency=%sms 引用=%s 置信度=%.3f refused=%s",

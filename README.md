@@ -46,7 +46,11 @@ EMBEDDING_API_KEY=          # 留空自动复用 LLM_API_KEY
 
 ```bash
 python scripts/healthcheck.py
+# 端到端冒烟：真实调用 API，验证 入库/去重/检索/引用/拒答/出题/批改/解析
+python scripts/smoke_e2e.py
 ```
+
+> `smoke_e2e.py` 使用独立的 `.smoke/` 数据目录，不会污染正式知识库；会消耗约 6~8 次模型调用额度。
 
 ### 4. 启动应用
 
@@ -103,6 +107,7 @@ run.ps1            # Windows
 │   └── exceptions.py         # 业务异常与用户友好文案
 ├── scripts/
 │   ├── healthcheck.py        # 启动自检
+│   ├── smoke_e2e.py          # 端到端冒烟（真实 API，隔离数据目录）
 │   └── reindex.py            # 换嵌入模型后重建向量库
 ├── tests/                    # pytest 测试
 ├── data/                     # 运行时数据（git 忽略）
@@ -152,6 +157,15 @@ pytest -q
 
 测试覆盖：MD5 去重与注册表原子写、入库重复/类型/空文本分支、检索阈值与 MMR、
 引用合法性校验、拒答链路、出题判分与答案解析（约 20 个用例）。
+
+### 端到端冒烟（真实 API）
+
+```bash
+python scripts/smoke_e2e.py
+```
+
+在隔离目录中依次验证：TXT/PDF 入库 → MD5 去重 → 检索 → 带引用问答 → 库外拒答 →
+出题 → 判分 → 解析。当前版本已用真实百炼 API 跑通全部 13 项检查。
 
 ---
 

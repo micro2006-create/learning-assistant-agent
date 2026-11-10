@@ -29,6 +29,14 @@ logs/*
 Thumbs.db
 desktop.ini
 
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 端到端冒烟测试临时目录
+.smoke/
+
 # 本地临时目录
 .tmp/
 .tmpuv/

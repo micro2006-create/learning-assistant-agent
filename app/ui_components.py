@@ -28,7 +28,7 @@ def render_upload_area() -> None:
         key="file_uploader",
     )
 
-    if uploaded_files and st.button("开始入库", type="primary", use_container_width=True):
+    if uploaded_files and st.button("开始入库", type="primary", width="stretch"):
         from core.ingest import ingest_file
 
         results: list[IngestResult] = []
@@ -73,7 +73,7 @@ def render_kb_table() -> None:
         }
         for record in records
     ]
-    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.dataframe(rows, hide_index=True, width="stretch")
     st.caption(f"共 {len(records)} 份文档")
 
 
