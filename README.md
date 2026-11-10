@@ -3,7 +3,7 @@
 基于 **LangChain + Chroma + ReAct Agent** 的个人学习助手 MVP：上传 PDF / TXT 构建私有知识库，
 通过 RAG 检索作答（带引用、无依据会拒答），并支持**出题、批改、解析**。
 
-- LLM / 嵌入模型：阿里云百炼（qwen-plus + text-embedding-v3，OpenAI 兼容协议）
+- LLM / 嵌入模型：千问AI平台（qwen3.8-flash + qwen3.7-text-embedding，OpenAI 兼容协议；也支持百炼 / DeepSeek / OpenAI）
 - UI：Streamlit
 - 去重：文件 MD5 单文件注册表（`data/md5_registry.json`）
 - 日志：控制台精简 + 文件全量（按天轮转，默认保留 365 天）

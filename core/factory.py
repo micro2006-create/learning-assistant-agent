@@ -3,7 +3,9 @@
 维护约定：
 - 业务代码只允许调用 get_llm() / get_embeddings()，禁止直接 import 具体模型类；
 - 换模型只改本文件的预设表 + .env 的 Key/模型名；
-- 阿里云百炼兼容 OpenAI 协议，统一用 langchain-openai 的客户端；
+- 千问AI平台（platform.qianwenai.com）与阿里云百炼是两套服务，端点不同：
+  * 千问AI平台：https://maas.qianwenaiapi.com/compatible-mode/v1（sk-ws- 按量付费 Key）
+  * 阿里云百炼：https://dashscope.aliyuncs.com/compatible-mode/v1
 - 嵌入模型维度必须与向量库一致，通过 embedding_fingerprint() 校验。
 """
 
@@ -23,16 +25,21 @@ log = get_logger(__name__)
 # 阿里云百炼（DashScope）OpenAI 兼容端点
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
+# 千问AI平台 OpenAI 兼容端点（与百炼不是同一服务，Key 不可混用）
+QIANWEN_BASE_URL = "https://maas.qianwenaiapi.com/compatible-mode/v1"
+
 # LLM 预设：base_url + 默认模型名，Key 统一来自 .env
 LLM_PRESETS: dict[str, dict[str, Any]] = {
+    "qianwen": {"base_url": QIANWEN_BASE_URL, "model": "qwen3.8-flash"},
     "bailian": {"base_url": DASHSCOPE_BASE_URL, "model": "qwen-plus"},
     "deepseek": {"base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat"},
     "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini"},
     "custom": {},
 }
 
-# 嵌入模型预设：百炼 text-embedding-v3 固定 1024 维，单批最多 10 条
+# 嵌入模型预设：text-embedding-v3 固定 1024 维，单批最多 10 条
 EMBEDDING_PRESETS: dict[str, dict[str, Any]] = {
+    "qianwen": {"base_url": QIANWEN_BASE_URL, "model": "qwen3.7-text-embedding", "dims": 1024},
     "bailian": {"base_url": DASHSCOPE_BASE_URL, "model": "text-embedding-v3", "dims": 1024},
     "openai": {"base_url": "https://api.openai.com/v1", "model": "text-embedding-3-small", "dims": 1536},
     "custom": {},
