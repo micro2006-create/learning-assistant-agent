@@ -8,11 +8,11 @@ md5_hex_store: md5.txt
 allow_knowledge_file_type: ["pdf", "txt"]
 
 # 切块
-chunk_size: 800
-chunk_overlap: 150
+chunk_size: 300
+chunk_overlap: 56
 separators: ["\n\n", "\n", "。", "！", "？", "；", "，", "、", " ", ""]
 
 # 检索
 k: 4
 # 余弦相似度阈值（0~1）：低于该值的片段丢弃，命中为空则拒答
-score_threshold: 0.3
+score_threshold: 0.5

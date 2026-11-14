@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-11-14 13:04:09",
+  "backup_path": "D:\\Document\\deepseek-harness\\dsh1\\chroma_db.bak800",
+  "previous_config": {
+    "chunk_size": 300,
+    "chunk_overlap": 56,
+    "k": 4,
+    "threshold": 0.5
+  },
+  "applied_config": {
+    "chunk_size": 300,
+    "chunk_overlap": 56,
+    "k": 4,
+    "threshold": 0.5
+  },
+  "changed": {},
+  "ingest_stats": {
+    "added": [
+      "RAG与Agent应用实践.txt",
+      "大模型与Transformer笔记.txt",
+      "机器学习基础笔记.txt",
+      "深度学习补充讲义.pdf",
+      "神经网络与深度学习笔记.txt",
+      "统计学习方法笔记.txt"
+    ],
+    "skipped": [],
+    "failed": []
+  },
+  "production_chunks": 361,
+  "smoke_query": "梯度下降的参数更新公式是什么？",
+  "smoke_hits": [
+    {
+      "score": 0.6753,
+      "filename": "神经网络与深度学习笔记.txt",
+      "snippet": "【第十六章 训练技巧与工程实践】 梯度裁剪在反向传播得到梯度后、优化器 step 前执行，用于抑制爆炸梯度。按全局范数裁剪：先算 ||g|| = sqrt(su"
+    },
+    {
+      "score": 0.6738,
+      "filename": "神经网络与深度学习笔记.txt",
+      "snippet": "动量更新为 v=βv+(1−β)g，θ←θ−ηv，β 常取 0.9，它累积历史方向、抑制震荡。Nesterov 动量先用当前动量看前瞻点，再在前瞻点算梯度，常见"
+    },
+    {
+      "score": 0.6614,
+      "filename": "神经网络与深度学习笔记.txt",
+      "snippet": "梯度检查点与显存优化用计算换显存：前向不保存全部中间激活，反向时重新计算，可显著降低激活显存，代价是约多一次前向计算。适合大模型或长序列，配合混合精度、小 ba"
+    },
+    {
+      "score": 0.6502,
+      "filename": "机器学习基础笔记.txt",
+      "snippet": "机器学习基础笔记  第一章 监督学习 监督学习是指利用带标签的数据训练模型，让模型学习输入到输出的映射关系。常见任务包括分类与回归。 训练集用于拟合参数，验证集"
+    }
+  ]
+}

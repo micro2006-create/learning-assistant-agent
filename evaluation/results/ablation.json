@@ -1,0 +1,984 @@
+{
+  "baseline_label": "baseline(800/150,k=4,th=0.30)",
+  "best_label": "combo300th0.50(300/56,k=4,th=0.50)",
+  "eval_cutoff_k": 4,
+  "corpus": {
+    "corpus_docs": 6,
+    "corpus_chars": 74189,
+    "corpus_chunks": 361,
+    "corpus_chunk_avg_chars": 204.7,
+    "corpus_doc_names": [
+      "RAG与Agent应用实践.txt",
+      "大模型与Transformer笔记.txt",
+      "机器学习基础笔记.txt",
+      "深度学习补充讲义.pdf",
+      "神经网络与深度学习笔记.txt",
+      "统计学习方法笔记.txt"
+    ],
+    "corpus_chunks_baseline_800": 117,
+    "corpus_chunks_note": "corpus_chunks 为最优（最终生产）切块口径；corpus_chunks_baseline_800 为旧线上 800/150 口径"
+  },
+  "threshold_calibration": {
+    "thresholds": [
+      {
+        "threshold": 0.3,
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "refusal_accuracy": 0.0625,
+        "false_refusal_rate": 0.0
+      },
+      {
+        "threshold": 0.35,
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "refusal_accuracy": 0.25,
+        "false_refusal_rate": 0.0
+      },
+      {
+        "threshold": 0.4,
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "refusal_accuracy": 0.375,
+        "false_refusal_rate": 0.0
+      },
+      {
+        "threshold": 0.45,
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "refusal_accuracy": 0.8125,
+        "false_refusal_rate": 0.0
+      },
+      {
+        "threshold": 0.5,
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "refusal_accuracy": 0.9375,
+        "false_refusal_rate": 0.0
+      }
+    ],
+    "selected": 0.5,
+    "chunk_size": 300,
+    "chunk_overlap": 56,
+    "constraint": "库内误拒率 <= 5%"
+  },
+  "hybrid_trial": {
+    "method": "字符 bigram BM25 + 向量 RRF 融合（RRF_K=60）",
+    "eval_cutoff_k": 4,
+    "n_in_queries": 62,
+    "vector_recall_at_4": 0.806452,
+    "hybrid_recall_at_4": 0.790323,
+    "recall_delta_pp": -1.61,
+    "vector_ndcg_at_4": 0.688233,
+    "hybrid_ndcg_at_4": 0.714458,
+    "ndcg_delta_pp": 2.62,
+    "vector_mrr": 0.698925,
+    "hybrid_mrr": 0.736559,
+    "mrr_delta": 0.037634,
+    "refusal_accuracy": 0.9375,
+    "false_refusal_rate": 0.0,
+    "vector_refusal_accuracy": 0.9375,
+    "latency_p50_ms_vector": 0.039,
+    "latency_p50_ms_hybrid": 0.28,
+    "latency_delta_ms": 0.242,
+    "adopted": false,
+    "conclusion": "字符 bigram BM25 + RRF 混合检索的 Recall@4 为 79.03%（纯向量 80.65%，-1.61pp），nDCG@4 71.45%（+2.62pp），检索耗时 P50 0.28ms（纯向量 0.04ms，+0.24ms）。混合检索让 nDCG@4 +2.62pp、MRR +0.0376，但 Recall@4 反而下降 1.61pp，且检索耗时 P50 增加 +0.24ms：字面 bigram 的精确匹配把一部分语义相近但用词不同的片段挤出 top-4，收益不足以抵消召回损失，最终未采用，线上仍用纯向量检索。"
+  },
+  "configs": [
+    {
+      "label": "baseline(800/150,k=4,th=0.30)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 4,
+      "threshold": 0.3,
+      "n_chunks": 117,
+      "duration_s": 0.012,
+      "composite_score": 0.517718,
+      "metrics": {
+        "recall": 0.645161,
+        "precision": 0.177419,
+        "hit": 0.693548,
+        "mrr": 0.547043,
+        "ndcg": 0.540764,
+        "map": 0.493952,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.1875,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 3,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "chunk300(300/56,k=4,th=0.30)",
+      "chunk_size": 300,
+      "chunk_overlap": 56,
+      "k": 4,
+      "threshold": 0.3,
+      "n_chunks": 361,
+      "duration_s": 0.021,
+      "composite_score": 0.617354,
+      "metrics": {
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "hit": 0.83871,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "map": 0.640457,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.0625,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 1,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "chunk500(500/94,k=4,th=0.30)",
+      "chunk_size": 500,
+      "chunk_overlap": 94,
+      "k": 4,
+      "threshold": 0.3,
+      "n_chunks": 187,
+      "duration_s": 0.015,
+      "composite_score": 0.536773,
+      "metrics": {
+        "recall": 0.693548,
+        "precision": 0.193548,
+        "hit": 0.741935,
+        "mrr": 0.610215,
+        "ndcg": 0.604619,
+        "map": 0.561828,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.0625,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 1,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "k3(800/150,k=3,th=0.30)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 3,
+      "threshold": 0.3,
+      "n_chunks": 117,
+      "duration_s": 0.009,
+      "composite_score": 0.493825,
+      "metrics": {
+        "recall": 0.604839,
+        "precision": 0.165323,
+        "hit": 0.645161,
+        "mrr": 0.534946,
+        "ndcg": 0.522612,
+        "map": 0.483871,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.1875,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 3,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "k5(800/150,k=5,th=0.30)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 5,
+      "threshold": 0.3,
+      "n_chunks": 117,
+      "duration_s": 0.009,
+      "composite_score": 0.517718,
+      "metrics": {
+        "recall": 0.645161,
+        "precision": 0.177419,
+        "hit": 0.693548,
+        "mrr": 0.547043,
+        "ndcg": 0.540764,
+        "map": 0.493952,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.1875,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 3,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "th0.40(800/150,k=4,th=0.40)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 4,
+      "threshold": 0.4,
+      "n_chunks": 117,
+      "duration_s": 0.011,
+      "composite_score": 0.617718,
+      "metrics": {
+        "recall": 0.645161,
+        "precision": 0.177419,
+        "hit": 0.693548,
+        "mrr": 0.547043,
+        "ndcg": 0.540764,
+        "map": 0.493952,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.6875,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 11,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "th0.50(800/150,k=4,th=0.50)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 4,
+      "threshold": 0.5,
+      "n_chunks": 117,
+      "duration_s": 0.01,
+      "composite_score": 0.667718,
+      "metrics": {
+        "recall": 0.645161,
+        "precision": 0.177419,
+        "hit": 0.693548,
+        "mrr": 0.547043,
+        "ndcg": 0.540764,
+        "map": 0.493952,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.9375,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 15,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "th0.55(800/150,k=4,th=0.55)",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "k": 4,
+      "threshold": 0.55,
+      "n_chunks": 117,
+      "duration_s": 0.009,
+      "composite_score": 0.653812,
+      "metrics": {
+        "recall": 0.604839,
+        "precision": 0.165323,
+        "hit": 0.66129,
+        "mrr": 0.530914,
+        "ndcg": 0.514172,
+        "map": 0.469758,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 16,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "combo300th0.40(300/56,k=4,th=0.40)",
+      "chunk_size": 300,
+      "chunk_overlap": 56,
+      "k": 4,
+      "threshold": 0.4,
+      "n_chunks": 361,
+      "duration_s": 0.024,
+      "composite_score": 0.679854,
+      "metrics": {
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "hit": 0.83871,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "map": 0.640457,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.375,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 6,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "combo300th0.50(300/56,k=4,th=0.50)",
+      "chunk_size": 300,
+      "chunk_overlap": 56,
+      "k": 4,
+      "threshold": 0.5,
+      "n_chunks": 361,
+      "duration_s": 0.025,
+      "composite_score": 0.792354,
+      "metrics": {
+        "recall": 0.806452,
+        "precision": 0.225806,
+        "hit": 0.83871,
+        "mrr": 0.698925,
+        "ndcg": 0.688233,
+        "map": 0.640457,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 0.9375,
+        "false_refusal_rate": 0.0,
+        "n_out_evaluated": 16,
+        "n_out_refused": 15,
+        "n_in_false_refused": 0
+      }
+    },
+    {
+      "label": "combo500th0.55(500/94,k=4,th=0.55)",
+      "chunk_size": 500,
+      "chunk_overlap": 94,
+      "k": 4,
+      "threshold": 0.55,
+      "n_chunks": 187,
+      "duration_s": 0.014,
+      "composite_score": 0.713664,
+      "metrics": {
+        "recall": 0.677419,
+        "precision": 0.189516,
+        "hit": 0.725806,
+        "mrr": 0.602151,
+        "ndcg": 0.594443,
+        "map": 0.553763,
+        "n_evaluated": 62
+      },
+      "refusal": {
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.016129,
+        "n_out_evaluated": 16,
+        "n_out_refused": 16,
+        "n_in_false_refused": 1
+      }
+    }
+  ],
+  "badcases": [
+    {
+      "id": "q044",
+      "query": "评估 RAG 检索效果和评估分类模型，分别应该看哪些指标？",
+      "type": "multihop",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 2,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "start": 7430,
+          "end": 7658,
+          "note": "C0019 给出 recall@k、precision@k、MRR、nDCG、MAP 的定义"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "start": 15472,
+          "end": 15577,
+          "note": "C0156 给出 ROC 曲线与 AUC 的含义"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 12547,
+          "end": 12730,
+          "score": 0.6626,
+          "gold_overlap": 0,
+          "snippet": "人工评测适合判断有用性、忠实性和安全性，但成本高、主观性强，需要双盲、随机顺序和多人标注，并计算标注一致性。LLM-as-judge 的偏差包括位置偏差、长度偏好、自我偏好和格式偏见；缓解方法是随机交换候选顺序、隐藏模型"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 15725,
+          "end": 15935,
+          "score": 0.6626,
+          "gold_overlap": 0,
+          "snippet": "回归指标：MAE=(1/n)Σ|y_i-ŷ_i|，与目标同量纲，对离群点较稳健；MSE=(1/n)Σ(y_i-ŷ_i)^2 放大大误差，优化方便；RMSE=sqrt(MSE) 回到原量纲，对大误差敏感；R²=1-Σ(y_"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 12732,
+          "end": 12917,
+          "score": 0.6626,
+          "gold_overlap": 0,
+          "snippet": "数据污染与去污染要检查测试集与训练集的 n 元组重叠、嵌入相似度和时间切分，发现近邻样本应剔除或隔离。领域定制评测集应从业务日志分层采样，覆盖高频、长尾、拒答和安全场景，并由业务专家标注。指标设计要贴合业务：分类看准确率"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 15207,
+          "end": 15470,
+          "score": 0.6494,
+          "gold_overlap": 0,
+          "snippet": "【第十八章 模型评估指标】  二分类以混淆矩阵为基础：TP 是正类判为正，FP 是负类判为正即误报，FN 是正类判为负即漏报，TN 是负类判为负。准确率=(TP+TN)/(TP+FP+FN+TN)，类别不平衡时会被多数类"
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "query": "自注意力和 LSTM 这类循环结构相比，在长序列的计算与信息流动上有什么不同？",
+      "type": "multihop",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 2,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "start": 1271,
+          "end": 1353,
+          "note": "C0044 说明自注意力主项复杂度 O(n^2 d)"
+        },
+        {
+          "doc": "神经网络与深度学习笔记.txt",
+          "start": 9651,
+          "end": 9828,
+          "note": "C0103 给出 LSTM 三个门与细胞状态的控制方式"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 1503,
+          "end": 1663,
+          "score": 0.647,
+          "gold_overlap": 0,
+          "snippet": "自注意力与交叉注意力的区别在 Q、K、V 的来源：自注意力中 Q、K、V 都来自同一序列，用于建模序列内部关系；交叉注意力中 Q 来自解码器当前层，K 和 V 来自编码器输出，用于让生成位置读取源序列。两者公式相同，但掩"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 331,
+          "end": 536,
+          "score": 0.632,
+          "gold_overlap": 0,
+          "snippet": "注意力机制改变信息汇聚方式：每个位置用查询去匹配所有位置的键，得到权重后对值加权求和，任意两个位置之间路径长度为 1，因此能直接建模长距离依赖，并且训练时可对整条序列并行计算。2017 年论文 Attention Is "
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 918,
+          "end": 1130,
+          "score": 0.6272,
+          "gold_overlap": 0,
+          "snippet": "【第二章 自注意力机制】 自注意力先对同一输入序列 X 做三个线性投影：Q=XW_Q，K=XW_K，V=XW_V。Q 的每一行代表一个位置的查询，K 的每一行代表可被匹配的键，V 的每一行是待汇聚的值。打分矩阵 QK^T"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 9576,
+          "end": 9795,
+          "score": 0.6183,
+          "gold_overlap": 0,
+          "snippet": "【第十二章 Agent 与 ReAct】  Agent 的基本构造可写成一个等式：Agent = LLM + 工具 + 循环。LLM 负责理解目标、决定下一步；工具是外部能力的函数化封装，如检索、计算、查询数据库、发请求"
+        }
+      ]
+    },
+    {
+      "id": "q050",
+      "query": "聚类簇数 k 和检索返回条数 k 分别该用什么方法确定？",
+      "type": "multihop",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 2,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "start": 13755,
+          "end": 13911,
+          "note": "C0151 给出肘部法与轮廓系数选簇数"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "start": 4794,
+          "end": 4872,
+          "note": "C0012 给出检索 k 与阈值联合网格搜索"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 13957,
+          "end": 14118,
+          "score": 0.7529,
+          "gold_overlap": 0,
+          "snippet": "层次聚类不需要预先给定 k：凝聚式从每个样本自成一簇开始，反复合并距离最近的两簇，直到只剩一簇，得到树状图，在树上切一刀即得划分。簇间距离有单链、全链、平均链等定义，单链易产生长链状簇，全链偏好紧致簇。它的计算与存储开销"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 13410,
+          "end": 13668,
+          "score": 0.685,
+          "gold_overlap": 0,
+          "snippet": "【第十六章 聚类】  K-means 把样本划分到 k 个簇，目标是最小化簇内平方误差：min Σ ||x_i - μ_c||^2，其中 μ_c 是第 c 个簇的均值。迭代分两步：1. 固定 μ，把每个样本分到最近的簇中"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 14120,
+          "end": 14335,
+          "score": 0.647,
+          "gold_overlap": 0,
+          "snippet": "DBSCAN 基于密度：若样本点的 ε 邻域内样本数不少于 MinPts，则该点为核心点；核心点 ε 邻域内的非核心点为边界点；其余为噪声点。核心点之间密度可达则连成同一簇。它不需要指定簇数，能识别噪声和非球形簇。常见坑"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 8319,
+          "end": 8514,
+          "score": 0.6406,
+          "gold_overlap": 0,
+          "snippet": "【第十章 逻辑回归】 逻辑回归用于二分类，先做线性组合 z=w·x+b，再通过 sigmoid σ(z)=1/(1+e^−z) 映射到(0,1)，输出 p=P(y=1|x)=σ(w·x+b)。sigmoid 单调且在 z"
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "query": "类别很不平衡时，为什么准确率会误导人？",
+      "type": "fact",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "start": 15280,
+          "end": 15345,
+          "note": "原文以正类仅 1%、全判负也有 99% 准确率说明准确率被多数类主导"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 7073,
+          "end": 7266,
+          "score": 0.6726,
+          "gold_overlap": 0,
+          "snippet": "常见坑：把平滑只加在分子不加分母，导致概率和不为1；多项式变体与伯努利变体混用，导致未出现特征被忽略；对连续特征直接套多项式模型；在训练集上估计的方差为零导致高斯似然除零，需要加极小方差；忘记先验导致类别极度不平衡时预测"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 9170,
+          "end": 9315,
+          "score": 0.6585,
+          "gold_overlap": 0,
+          "snippet": "常见坑：把逻辑回归当线性回归加阈值，忽略概率意义；特征共线导致系数不稳定；未标准化就用正则；学习率过大使交叉熵震荡；数据完全分离时不加正则，权重持续增大；把 p 当因果概率或风险概率；在类别不平衡时只看准确率；用测试集调"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 17131,
+          "end": 17299,
+          "score": 0.646,
+          "gold_overlap": 0,
+          "snippet": "类别不平衡时，正类稀少会让模型倾向预测多数类，准确率虚高而召回率低。可用手段有重采样（过采样少数类、欠采样多数类，只在训练折内做）、类别权重、调整决策阈值、改用 F1 或 PR 曲线选型；验证集应保持真实分布，不要在重采"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 4604,
+          "end": 4741,
+          "score": 0.645,
+          "gold_overlap": 0,
+          "snippet": "阈值过高会把本可回答的问题判成无答案，表现为误拒；阈值过低会把弱相关片段放进提示词，模型容易拼凑答案，噪声多且引用支撑率下降。阈值不是固定常数，随嵌入模型、语料领域、归一化方式变化，应在验证集上从低到高扫描若干档，同时观"
+        }
+      ]
+    },
+    {
+      "id": "q028",
+      "query": "给大模型的返回结果做缓存，有什么风险要注意？",
+      "type": "colloquial",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "start": 16777,
+          "end": 16862,
+          "note": "原文说明精确缓存与语义缓存的差别，语义缓存要设高阈值并人工抽检避免错配"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 16864,
+          "end": 17019,
+          "score": 0.633,
+          "gold_overlap": 0,
+          "snippet": "用小模型做改写与分类能显著降本：查询改写、意图分类、相关性初筛、拒答判定都可以交给小模型，大模型只负责最终生成；小模型输出要设置信度门槛，低置信度再升级到大模型。上下文裁剪按相关性分数截断片段，去掉重复与低分内容，长文档"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 17188,
+          "end": 17329,
+          "score": 0.6221,
+          "gold_overlap": 0,
+          "snippet": "优化顺序建议先缓存、再批量、再并行、再裁剪、最后换模型，因为前几步不改输出质量，后两步可能影响效果。每项优化都要同时看成本与质量：缓存命中率上升但答案陈旧，说明失效策略有问题；裁剪后成本下降但引用缺失，说明裁掉了证据句。"
+        },
+        {
+          "doc": "神经网络与深度学习笔记.txt",
+          "page": 0,
+          "start": 16348,
+          "end": 16529,
+          "score": 0.617,
+          "gold_overlap": 0,
+          "snippet": "。保存 state_dict 用 torch.save(model.state_dict(), path)，恢复时先建同结构模型再 load_state_dict；完整断点还要存 optimizer.state_dict"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 18075,
+          "end": 18255,
+          "score": 0.6167,
+          "gold_overlap": 0,
+          "snippet": "上下文顺序会实质影响结果：同一批资料放在提示开头与结尾，模型的利用率不同，夹在中间的信息最容易被忽略。关键证据应放在开头或结尾并显式编号，让模型逐条引用。最普遍的坑还是把流畅输出当事实：模型会用很自信的语气编造接口、论文"
+        }
+      ]
+    },
+    {
+      "id": "q031",
+      "query": "同一个问题问几次，大模型给的答案不一样，怎么让它稳定下来？",
+      "type": "colloquial",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "start": 17681,
+          "end": 17781,
+          "note": "原文建议确定性任务调低 temperature、top_p 接近 1，并可用多次采样投票"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 0,
+          "end": 202,
+          "score": 0.6264,
+          "gold_overlap": 0,
+          "snippet": "大模型与 Transformer  【第一章 从 RNN 到 Transformer】 循环神经网络按时间步递推隐状态，h_t=f(h_{t-1},x_t)，第 t 步必须等第 t 减 1 步算完，序列维度天然串行。即使"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 18075,
+          "end": 18255,
+          "score": 0.6162,
+          "gold_overlap": 0,
+          "snippet": "上下文顺序会实质影响结果：同一批资料放在提示开头与结尾，模型的利用率不同，夹在中间的信息最容易被忽略。关键证据应放在开头或结尾并显式编号，让模型逐条引用。最普遍的坑还是把流畅输出当事实：模型会用很自信的语气编造接口、论文"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 15938,
+          "end": 16080,
+          "score": 0.6092,
+          "gold_overlap": 0,
+          "snippet": "少样本示例选2至4个，覆盖正常回答、边界情况与拒答三类，示例要短且格式与输出约束完全一致，避免示例过长主导模型行为。拒答规则要写明触发条件：检索为空、最高相似度低于阈值、资料相互冲突、问题超出知识范围；拒答使用固定话术，"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 16864,
+          "end": 17019,
+          "score": 0.6031,
+          "gold_overlap": 0,
+          "snippet": "用小模型做改写与分类能显著降本：查询改写、意图分类、相关性初筛、拒答判定都可以交给小模型，大模型只负责最终生成；小模型输出要设置信度门槛，低置信度再升级到大模型。上下文裁剪按相关性分数截断片段，去掉重复与低分内容，长文档"
+        }
+      ]
+    },
+    {
+      "id": "q056",
+      "query": "归纳一下 RAG 拒答策略的设计要点。",
+      "type": "summary",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "start": 8540,
+          "end": 8691,
+          "note": "覆盖双阈值三分法与阈值必须由评测集分数分布确定"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 15938,
+          "end": 16080,
+          "score": 0.6628,
+          "gold_overlap": 0,
+          "snippet": "少样本示例选2至4个，覆盖正常回答、边界情况与拒答三类，示例要短且格式与输出约束完全一致，避免示例过长主导模型行为。拒答规则要写明触发条件：检索为空、最高相似度低于阈值、资料相互冲突、问题超出知识范围；拒答使用固定话术，"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 9145,
+          "end": 9325,
+          "score": 0.6518,
+          "gold_overlap": 0,
+          "snippet": "拒答话术设计要区分场景。库外问题应明确说明“当前资料未覆盖”，并给出可行动作，例如换一种问法、指明可查询的范围、提供人工入口；灰区拒答则宜写成“找到的资料不足以确认，以下是最接近的内容”，再附片段摘要，让用户自行判断。话"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 4922,
+          "end": 5188,
+          "score": 0.6511,
+          "gold_overlap": 0,
+          "snippet": "拒答策略可分三层。1. 检索层看最高相似度、高于阈值的片段数和有效来源数，低于条件则判“资料不足”。2. 生成层要求模型只依据片段作答，片段不支持就拒答，不得用常识补全。3. 后验层检查答案断言是否有引用支撑，支撑不足则"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 11770,
+          "end": 11985,
+          "score": 0.6429,
+          "gold_overlap": 0,
+          "snippet": "DPO 的直接偏好优化不训练显式奖励模型，而用偏好对直接构造损失，常见形式为 L=−log σ(β log π(yw)/π_ref(yw) − β log π(yl)/π_ref(yl))，其中 yw 是偏好回答、yl "
+        }
+      ]
+    },
+    {
+      "id": "q058",
+      "query": "概括大模型预训练与微调的范式及常见坑。",
+      "type": "summary",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "start": 6933,
+          "end": 7379,
+          "note": "覆盖三阶段范式（预训练/SFT/RLHF-DPO）与 LoRA 微调常见坑"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 6793,
+          "end": 7020,
+          "score": 0.7478,
+          "gold_overlap": 87,
+          "snippet": "【第九章 预训练与微调范式】 大模型训练通常分三阶段。1. 预训练是自监督学习，用海量无标注文本做 next token 预测或掩码预测，学习语法、事实和推理的通用表示。2. SFT 是指令微调，用指令与回答配对数据教模"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 4072,
+          "end": 4283,
+          "score": 0.6636,
+          "gold_overlap": 0,
+          "snippet": "结构风险最小化在经验风险与模型复杂度之间折中：最小化 经验风险+λJ(f)。λ 控制折中方向，λ 大则偏好 J(f) 小的简单模型，泛化上界可能更紧但经验风险上升；λ 小则偏好训练误差低的复杂模型，经验风险下降但泛化上界"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 8467,
+          "end": 8629,
+          "score": 0.6472,
+          "gold_overlap": 0,
+          "snippet": "小模型加好数据的路线强调在参数受限时，用更干净的数据、更强蒸馏、更优数据配比和领域专精提升效果。它适合边缘部署和低推理成本场景，但上限受容量约束。常见坑是盲目缩小模型却沿用大模型的数据配方；蒸馏时只学输出分布不学困难样本"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 17131,
+          "end": 17299,
+          "score": 0.6418,
+          "gold_overlap": 0,
+          "snippet": "类别不平衡时，正类稀少会让模型倾向预测多数类，准确率虚高而召回率低。可用手段有重采样（过采样少数类、欠采样多数类，只在训练折内做）、类别权重、调整决策阈值、改用 F1 或 PR 曲线选型；验证集应保持真实分布，不要在重采"
+        }
+      ]
+    },
+    {
+      "id": "q059",
+      "query": "总结常见优化算法的更新规则。",
+      "type": "summary",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "神经网络与深度学习笔记.txt",
+          "start": 3447,
+          "end": 4143,
+          "note": "覆盖 BGD/SGD/Mini-batch 对比与 Adam 的矩估计与偏差修正"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "神经网络与深度学习笔记.txt",
+          "page": 0,
+          "start": 6250,
+          "end": 6421,
+          "score": 0.6183,
+          "gold_overlap": 0,
+          "snippet": "批归一化对每个小批的通道做标准化，带来一定正则效果，但不能替代数据增强和早停。数据增强通过对图像翻转、裁剪、颜色扰动等扩大有效样本，必须保证变换不破坏标签语义。早停监控验证集 loss，连续若干轮不改善就停止并回滚最佳权"
+        },
+        {
+          "doc": "RAG与Agent应用实践.txt",
+          "page": 0,
+          "start": 17188,
+          "end": 17329,
+          "score": 0.6159,
+          "gold_overlap": 0,
+          "snippet": "优化顺序建议先缓存、再批量、再并行、再裁剪、最后换模型，因为前几步不改输出质量，后两步可能影响效果。每项优化都要同时看成本与质量：缓存命中率上升但答案陈旧，说明失效策略有问题；裁剪后成本下降但引用缺失，说明裁掉了证据句。"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 3036,
+          "end": 3213,
+          "score": 0.6078,
+          "gold_overlap": 0,
+          "snippet": "分类任务应采用分层抽样，使每折中各类别比例与整体接近，避免某折缺少少数类导致验证指标剧烈波动。回归任务可按输出分箱后分层，保持分布覆盖。时间序列不能随机打乱，因为随机划分会让模型用未来信息预测过去，造成数据泄漏；正确做法"
+        },
+        {
+          "doc": "神经网络与深度学习笔记.txt",
+          "page": 0,
+          "start": 5883,
+          "end": 6066,
+          "score": 0.6057,
+          "gold_overlap": 0,
+          "snippet": "【第八章 正则化】 L2 权重衰减在损失中加 λ/2 乘以权重平方和，等价于把权重往 0 拉，抑制大权重；L1 加 λ 乘以权重绝对值之和，梯度含符号项，容易把不重要权重压到 0，产生稀疏。正则强度要和数据量、模型容量匹"
+        }
+      ]
+    },
+    {
+      "id": "q062",
+      "query": "总结分类模型常用评估指标及其适用场景。",
+      "type": "summary",
+      "recall": 0.0,
+      "mrr": 0.0,
+      "precision": 0.0,
+      "n_retrieved": 4,
+      "n_spans": 1,
+      "n_covered_spans": 0,
+      "gold_spans": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "start": 15280,
+          "end": 15577,
+          "note": "覆盖准确率的类别不平衡问题与 ROC/AUC 的排序含义"
+        }
+      ],
+      "retrieved": [
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 3036,
+          "end": 3213,
+          "score": 0.6576,
+          "gold_overlap": 0,
+          "snippet": "分类任务应采用分层抽样，使每折中各类别比例与整体接近，避免某折缺少少数类导致验证指标剧烈波动。回归任务可按输出分箱后分层，保持分布覆盖。时间序列不能随机打乱，因为随机划分会让模型用未来信息预测过去，造成数据泄漏；正确做法"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 8968,
+          "end": 9168,
+          "score": 0.6329,
+          "gold_overlap": 0,
+          "snippet": "类别不平衡时，多数类会主导交叉熵，模型倾向预测多数类。可用 class_weight 给少数类更高权重，等价于加权交叉熵；也可调整阈值，而不是固定0.5，按验证集上的精确率、召回率或F1选择阈值。输出概率的校准指预测概率"
+        },
+        {
+          "doc": "大模型与Transformer笔记.txt",
+          "page": 0,
+          "start": 16286,
+          "end": 16501,
+          "score": 0.6328,
+          "gold_overlap": 0,
+          "snippet": "数据配比指各来源、各任务的比例，通常通用指令占大头，领域数据按业务加权，合成数据设上限以免淹没人工数据。评测集隔离必须在切分阶段完成：用 prompt 与回答的哈希、ngram 对评测集查重，把所有近重复样本从训练集删除"
+        },
+        {
+          "doc": "统计学习方法笔记.txt",
+          "page": 0,
+          "start": 632,
+          "end": 856,
+          "score": 0.6308,
+          "gold_overlap": 0,
+          "snippet": "分类与回归的区别在输出空间。分类的输出是有限个离散类别，例如垃圾邮件分类中 y 取“垃圾”或“正常”，模型输出类别或类别概率，常用准确率、查准率、查全率评价；回归的输出是连续实数，例如房价预测中 y 是房价，模型输出实数"
+        }
+      ]
+    }
+  ],
+  "metric_definitions": {
+    "recall": "被 top-k 中至少一个 chunk 支撑的 gold span 占比（多跳按 span 平均）",
+    "precision": "top-k 中与任一 gold span 相关成立的 chunk 占比（分母固定为 k）",
+    "hit": "top-k 中是否至少支撑一个 gold span",
+    "mrr": "第一个相关 chunk 排名倒数",
+    "ndcg": "二值收益 nDCG@k，IDCG 按全库相关 chunk 数构造",
+    "map": "以全库相关 chunk 数为分母的平均精度",
+    "refusal_accuracy": "库外问题检索结果为空的比例",
+    "false_refusal_rate": "库内问题检索结果为空的比例"
+  }
+}

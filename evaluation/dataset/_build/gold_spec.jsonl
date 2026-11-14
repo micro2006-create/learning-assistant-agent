@@ -1,0 +1,78 @@
+{"id": "q001", "query": "RAG 系统的一次性投入和长期运行分别包含哪些成本？", "type": "fact", "refs": [["C0001"]], "notes": ["原文列出一次性成本（解析、切块、全量嵌入、写入建索引）与经常性成本（查询嵌入、检索、输入输出 token、人工评估）"]}
+{"id": "q002", "query": "读中文文档时用错编码会出现什么现象？常见的两种编码是什么？", "type": "fact", "refs": [["C0004"]], "notes": ["原文说明 UTF-8 与 GBK 是中文文档常见编码，用错会出现锟斤拷式乱码或问号"]}
+{"id": "q003", "query": "bge-small-zh 这个嵌入模型输出的向量是多少维？", "type": "fact", "refs": [["C0007"]], "notes": ["原文明确 bge-small-zh 输出 512 维向量，且向量库与查询必须用同一模型"]}
+{"id": "q004", "query": "Chroma 的内存模式和持久模式在使用上有什么区别？", "type": "fact", "refs": [["C0009"]], "notes": ["原文对比内存模式进程结束即丢失、持久模式用 persist_directory 保存可恢复"]}
+{"id": "q005", "query": "在 LangChain 里用 @tool 定义工具时，模型看到的工具描述和参数结构由哪些部分构成？", "type": "fact", "refs": [["C0025"]], "notes": ["原文指出函数名、docstring 与类型注解共同构成工具描述与参数 schema"]}
+{"id": "q006", "query": "离线评测回归作为发布门禁时，一般要检查哪些指标？", "type": "fact", "refs": [["C0039"]], "notes": ["原文列出答案正确率、引用正确率、拒答正确率、注入拦截率、TTFT P95 与单位请求成本"]}
+{"id": "q007", "query": "自注意力机制的完整计算公式是什么？", "type": "fact", "refs": [["C0043"]], "notes": ["原文给出 Attention(Q,K,V)=softmax(QK^T/√d_k)V 及各步含义"]}
+{"id": "q008", "query": "正弦位置编码的具体公式怎么写？", "type": "fact", "refs": [["C0047"]], "notes": ["原文给出 PE(pos,2i)=sin(pos/10000^(2i/d))，奇数维用 cos"]}
+{"id": "q009", "query": "Transformer 里前馈网络 FFN 的隐层维度通常是多少，结构是怎样的？", "type": "fact", "refs": [["C0050"]], "notes": ["原文说明 FFN 隐层维度常为 4d，先升维激活再线性映射回 d"]}
+{"id": "q010", "query": "LoRA 用什么公式近似全参数更新，矩阵维度是什么样的？", "type": "fact", "refs": [["C0063"]], "notes": ["原文给出 ΔW=BA，B 为 d×r、A 为 r×k，前向 h=W0x+BAx"]}
+{"id": "q011", "query": "一个 7B 参数的模型用 FP16 部署，权重大约占多少显存？", "type": "fact", "refs": [["C0077"]], "notes": ["原文给出 FP16 每参数 2 字节，7B 模型权重约 14GB"]}
+{"id": "q012", "query": "按 784→128→10 的网络结构计算，参数量大约是多少？", "type": "fact", "refs": [["C0082"]], "notes": ["原文算出参数量 101770，并给出前向乘加量"]}
+{"id": "q013", "query": "Adam 优化器的一阶矩、二阶矩估计和偏差修正是怎么写的？", "type": "fact", "refs": [["C0090"]], "notes": ["原文给出 m、v 更新式、偏差修正 m_hat/v_hat 与常用超参数"]}
+{"id": "q014", "query": "输入 3 通道、64 个 3×3 卷积核且带偏置时，这一层有多少参数？", "type": "fact", "refs": [["C0100"]], "notes": ["原文算出 (3×3×3+1)×64=1792，并给出输出尺寸计算"]}
+{"id": "q015", "query": "PyTorch 训练循环的固定骨架包含哪些步骤？", "type": "fact", "refs": [["C0117"]], "notes": ["原文给出建模型/优化器、zero_grad、前向、反向、step、scheduler、验证与 checkpoint 的骨架"]}
+{"id": "q016", "query": "0-1 损失函数是怎么定义的，它有什么局限？", "type": "fact", "refs": [["C0123"]], "notes": ["原文给出 L=1{y≠f(x)} 的定义，并说明其对参数几乎处处不可导、常改用代理损失"]}
+{"id": "q017", "query": "二维线性分类器的 VC 维是多少，为什么不能打散 4 个点？", "type": "fact", "refs": [["C0130"]], "notes": ["原文说明二维线性分类器 VC 维为 3，并用异或分布解释 4 点不可打散"]}
+{"id": "q018", "query": "支持向量机的对偶问题怎么推导，KKT 条件中的关键式子说明了什么？", "type": "fact", "refs": [["C0141", "C0142"]], "notes": ["原文给出对偶形式与 α_i[y_i(w·x_i+b)−1]=0 的含义：只有支持向量 α_i>0"]}
+{"id": "q019", "query": "PCA 降维的具体计算流程是什么？", "type": "fact", "refs": [["C0153"]], "notes": ["原文给出中心化、协方差矩阵、特征值分解、取前 k 个主成分的完整流程"]}
+{"id": "q020", "query": "类别很不平衡时，为什么准确率会误导人？", "type": "fact", "refs": [["C0155"]], "notes": ["原文以正类仅 1%、全判负也有 99% 准确率说明准确率被多数类主导"]}
+{"id": "q021", "query": "我刚要切知识库的片段，chunk_size 和 overlap 一般从多大开始试比较合适？", "type": "colloquial", "refs": [["C0005"]], "notes": ["原文给出经验起点 chunk_size 300~500 汉字、overlap 取 10%~20%"]}
+{"id": "q022", "query": "检索结果总是跑题，k 和相似度阈值应该怎么一起调？", "type": "colloquial", "refs": [["C0012"]], "notes": ["原文建议固定候选池与嵌入模型，对 k 与阈值做网格搜索，看答案正确率等综合指标"]}
+{"id": "q023", "query": "Agent 调工具的时候报错了，一般怎么处理才不会把整个对话搞崩？", "type": "colloquial", "refs": [["C0027"]], "notes": ["原文建议在工具内部捕获异常并转成一句可读说明返回"]}
+{"id": "q024", "query": "多轮聊天聊久了上下文太长，截断的时候容易踩什么坑？", "type": "colloquial", "refs": [["C0029"]], "notes": ["原文指出只按条数截断不看 token、以及把工具调用和结果拆散两个坑"]}
+{"id": "q025", "query": "用户觉得回答太慢，首 token 延迟应该压到多少比较合适？", "type": "colloquial", "refs": [["C0032"]], "notes": ["原文给出 TTFT 控制在 1 秒左右、总时长 5~8 秒的经验值"]}
+{"id": "q026", "query": "什么情况下助手应该直接说不知道并拒答？", "type": "colloquial", "refs": [["C0034"]], "notes": ["原文列出检索为空、最高相似度低于阈值、资料冲突、超出知识范围等触发条件"]}
+{"id": "q027", "query": "评测只测正常问答会漏掉哪些问题？", "type": "colloquial", "refs": [["C0038"]], "notes": ["原文指出只测 happy path 会漏掉空检索、资料冲突、注入文本、超长输入与多轮追问"]}
+{"id": "q028", "query": "给大模型的返回结果做缓存，有什么风险要注意？", "type": "colloquial", "refs": [["C0035"]], "notes": ["原文说明精确缓存与语义缓存的差别，语义缓存要设高阈值并人工抽检避免错配"]}
+{"id": "q029", "query": "微调时 LoRA 的 rank 和 alpha 一般怎么定？", "type": "colloquial", "refs": [["C0064"]], "notes": ["原文给出 rank 常取 8/16/32、alpha 取 rank 或 2 倍 rank 的建议"]}
+{"id": "q030", "query": "为什么系统提示写太长会悄悄多花钱？", "type": "colloquial", "refs": [["C0079"]], "notes": ["原文说明 system 提示每轮重复计费，两千 token 提示在万次调用下产生巨额输入 token"]}
+{"id": "q031", "query": "同一个问题问几次，大模型给的答案不一样，怎么让它稳定下来？", "type": "colloquial", "refs": [["C0080"]], "notes": ["原文建议确定性任务调低 temperature、top_p 接近 1，并可用多次采样投票"]}
+{"id": "q032", "query": "学习率从头随便设一个行不行，有没有更靠谱的找法？", "type": "colloquial", "refs": [["C0091"]], "notes": ["原文介绍学习率查找器：从小值指数增长跑几十到几百步，选 loss 开始明显上升前的值"]}
+{"id": "q033", "query": "文档切分粒度（chunk size）与重叠窗口（overlap）的调参流程是怎样的？", "type": "synonym", "refs": [["C0006"]], "notes": ["原文给出选切法、设候选参数、用固定问题集测命中率、选最稳组合的流程"]}
+{"id": "q034", "query": "稠密向量检索与稀疏检索融合（混合检索）加上 cross-encoder 重排的两阶段方案是怎么组织的？", "type": "synonym", "refs": [["C0013"]], "notes": ["原文说明第一阶段 BM25+向量低成本召回，第二阶段 cross-encoder 重排少量候选"]}
+{"id": "q035", "query": "TTFT（首 token 时间）和总响应时长之间怎么估算？", "type": "synonym", "refs": [["C0031"]], "notes": ["原文用 300 token、50 token/s、TTFT 1.2s 的例子说明估算方式"]}
+{"id": "q036", "query": "embedding 模型选型（选型流程）应该怎么做才可复现？", "type": "synonym", "refs": [["C0008"]], "notes": ["原文给出固定评估集、全量重建索引、比较命中率与答案质量、记录模型信息的流程"]}
+{"id": "q037", "query": "拒答判定里的双阈值 T_low 和 T_high 是怎么分工的？", "type": "synonym", "refs": [["C0021"]], "notes": ["原文给出 max_score 低于 T_low 拒答、高于 T_high 正常答、中间交 LLM 判定的三分法"]}
+{"id": "q038", "query": "MQA 和 GQA 是怎样降低 KV cache 开销的？", "type": "synonym", "refs": [["C0046"]], "notes": ["原文说明 MQA 所有查询头共享一组 K/V，GQA 让若干查询头共享一组 K/V"]}
+{"id": "q039", "query": "BF16、FP16 和 INT8/INT4 这些数值格式有什么区别，量化公式怎么写？", "type": "synonym", "refs": [["C0065"]], "notes": ["原文对比 BF16/FP16 指数与尾数差异，并给出线性量化 q=round(x/s)+z 与反量化"]}
+{"id": "q040", "query": "L1 正则与 L2 权重衰减在效果和梯度上有什么不同？", "type": "synonym", "refs": [["C0095"]], "notes": ["原文说明 L2 把权重往 0 拉，L1 含符号项易产生稀疏解"]}
+{"id": "q041", "query": "MobileNet 的深度可分离卷积是怎么分解标准卷积的？", "type": "synonym", "refs": [["C0102"]], "notes": ["原文说明拆成逐通道卷积与 1×1 逐点卷积，计算量显著下降"]}
+{"id": "q042", "query": "RMSNorm 和 LayerNorm 的区别是什么，公式怎么写？", "type": "synonym", "refs": [["C0098"]], "notes": ["原文给出 RMSNorm 只除以均方根、不减均值的公式"]}
+{"id": "q043", "query": "既要给知识库调切块参数，又要给模型防止过拟合，两边各有哪些经验做法？", "type": "multihop", "refs": [["C0005"], ["C0126"]], "notes": ["C0005 给出切块经验起点与调参思路", "C0126 给出增加数据、正则化、降复杂度、早停、集成五种防过拟合手段"]}
+{"id": "q044", "query": "评估 RAG 检索效果和评估分类模型，分别应该看哪些指标？", "type": "multihop", "refs": [["C0019"], ["C0156"]], "notes": ["C0019 给出 recall@k、precision@k、MRR、nDCG、MAP 的定义", "C0156 给出 ROC 曲线与 AUC 的含义"]}
+{"id": "q045", "query": "自注意力和 LSTM 这类循环结构相比，在长序列的计算与信息流动上有什么不同？", "type": "multihop", "refs": [["C0044"], ["C0103"]], "notes": ["C0044 说明自注意力主项复杂度 O(n^2 d)", "C0103 给出 LSTM 三个门与细胞状态的控制方式"]}
+{"id": "q046", "query": "部署大模型和 RAG 服务时，显存占用和单请求成本分别怎么估算？", "type": "multihop", "refs": [["C0077"], ["C0036"]], "notes": ["C0077 给出 FP16/INT8/INT4 的每参数字节与 7B 显存估算", "C0036 给出单请求成本公式"]}
+{"id": "q047", "query": "做对比实验时要固定哪些条件？时间序列数据划分又要注意什么？", "type": "multihop", "refs": [["C0020"], ["C0128"]], "notes": ["C0020 强调消融要控制语料、分块、嵌入模型与评测集", "C0128 说明时间序列不能随机打乱、应按时间切分"]}
+{"id": "q048", "query": "为什么要用相似度阈值做拒答？大模型产生幻觉的成因有哪些？", "type": "multihop", "refs": [["C0011"], ["C0067"]], "notes": ["C0011 说明阈值过滤挡掉不相关片段并为拒答提供信号", "C0067 归纳幻觉的数据、训练目标、解码推理三类成因"]}
+{"id": "q049", "query": "RAG 组装上下文时和 system 提示过长时，token 分别是怎样被浪费的？", "type": "multihop", "refs": [["C0030"], ["C0079"]], "notes": ["C0030 说明不做 token 预算导致关键指令被截断或注意力稀释", "C0079 说明 system 提示每轮重复计费造成浪费"]}
+{"id": "q050", "query": "聚类簇数 k 和检索返回条数 k 分别该用什么方法确定？", "type": "multihop", "refs": [["C0151"], ["C0012"]], "notes": ["C0151 给出肘部法与轮廓系数选簇数", "C0012 给出检索 k 与阈值联合网格搜索"]}
+{"id": "q051", "query": "困惑度（PPL）和学习曲线分别能诊断模型的什么问题？", "type": "multihop", "refs": [["C0069"], ["C0158"]], "notes": ["C0069 给出 PPL=exp(−1/N Σ log p) 的定义", "C0158 说明学习曲线/验证曲线对欠拟合过拟合的诊断"]}
+{"id": "q052", "query": "CNN 的感受野和注意力里的滑动窗口都在扩大“可见范围”，各自是怎么实现的？", "type": "multihop", "refs": [["C0099"], ["C0062"]], "notes": ["C0099 说明堆叠小卷积核与空洞卷积扩大感受野", "C0062 说明滑动窗口注意力把复杂度降到 O(nW)"]}
+{"id": "q053", "query": "总结一下 RAG 中切块参数的选择依据和调优流程。", "type": "summary", "refs": [["C0005", "C0006"]], "notes": ["覆盖切块经验起点（300~500 字、10%~20% 重叠）与四步调优流程"]}
+{"id": "q054", "query": "概括 RAG 评测的指标体系与消融实验设计方法。", "type": "summary", "refs": [["C0019", "C0020"]], "notes": ["覆盖 recall/precision/MRR/nDCG/MAP 定义与固定变量做消融的思路"]}
+{"id": "q055", "query": "概述 RAG 从索引到生成的成本都花在哪些环节。", "type": "summary", "refs": [["C0001", "C0002"]], "notes": ["覆盖一次性/经常性成本与单次查询成本构成"]}
+{"id": "q056", "query": "归纳一下 RAG 拒答策略的设计要点。", "type": "summary", "refs": [["C0021", "C0022"]], "notes": ["覆盖双阈值三分法与阈值必须由评测集分数分布确定"]}
+{"id": "q057", "query": "总结自注意力机制的计算公式、复杂度和关键细节。", "type": "summary", "refs": [["C0043", "C0044"]], "notes": ["覆盖注意力公式与 O(n^2 d) 复杂度分解"]}
+{"id": "q058", "query": "概括大模型预训练与微调的范式及常见坑。", "type": "summary", "refs": [["C0057", "C0058"]], "notes": ["覆盖三阶段范式（预训练/SFT/RLHF-DPO）与 LoRA 微调常见坑"]}
+{"id": "q059", "query": "总结常见优化算法的更新规则。", "type": "summary", "refs": [["C0089", "C0090"]], "notes": ["覆盖 BGD/SGD/Mini-batch 对比与 Adam 的矩估计与偏差修正"]}
+{"id": "q060", "query": "概括 RNN、LSTM、GRU 的结构与门控机制。", "type": "summary", "refs": [["C0103", "C0104"]], "notes": ["覆盖 LSTM 三门与细胞状态公式、GRU 重置门与更新门"]}
+{"id": "q061", "query": "总结过拟合、欠拟合与偏差方差的核心概念和缓解手段。", "type": "summary", "refs": [["C0125", "C0126"]], "notes": ["覆盖偏差方差分解各项含义与五种缓解过拟合手段"]}
+{"id": "q062", "query": "总结分类模型常用评估指标及其适用场景。", "type": "summary", "refs": [["C0155", "C0156"]], "notes": ["覆盖准确率的类别不平衡问题与 ROC/AUC 的排序含义"]}
+{"id": "q063", "query": "红烧肉怎么做才能肥而不腻？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q064", "query": "今天北京天气怎么样，需要带伞吗？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q065", "query": "2026 年世界杯冠军是哪支球队？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q066", "query": "中国最长的河流是哪一条？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q067", "query": "第一次办理护照需要准备哪些材料？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q068", "query": "光速在真空中大约是多少？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q069", "query": "第二次世界大战结束于哪一年？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q070", "query": "番茄炒蛋先炒鸡蛋还是先炒番茄？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q071", "query": "苹果公司现在的 CEO 是谁？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q072", "query": "从北京坐高铁到上海大约需要多长时间？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q073", "query": "用 Photoshop 给人像磨皮的具体步骤是什么？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q074", "query": "一天有多少个小时？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q075", "query": "猫为什么害怕黄瓜？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q076", "query": "股票 K 线图里的均线怎么看？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q077", "query": "绿萝叶子发黄应该怎么养护？", "type": "refuse", "expect": "refuse", "refs": []}
+{"id": "q078", "query": "长城的总长度是多少公里？", "type": "refuse", "expect": "refuse", "refs": []}

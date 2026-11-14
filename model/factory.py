@@ -100,6 +100,8 @@ class ChatModelFactory(BaseModelFactory):
             timeout=int(rag_conf.get("chat_timeout", 120)),
             max_retries=2,
             extra_body=extra_body,
+            # 流式场景也回传 usage，供模型台账统计 token 消耗
+            stream_usage=True,
         )
 
 

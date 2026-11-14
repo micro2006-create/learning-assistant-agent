@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-11-14 13:14:43",
+  "production_config": {
+    "chunk_size": 300,
+    "chunk_overlap": 56,
+    "k": 4,
+    "score_threshold": 0.5
+  },
+  "production_chunks": 361,
+  "cases": [
+    {
+      "query": "自注意力机制的完整计算公式是什么？",
+      "expect": "answer",
+      "retrieval_source_count": 8,
+      "retrieval_sources": [
+        {
+          "label": "S1",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.669
+        },
+        {
+          "label": "S2",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.66
+        },
+        {
+          "label": "S3",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.66
+        },
+        {
+          "label": "S4",
+          "filename": "神经网络与深度学习笔记.txt",
+          "score": 0.616
+        },
+        {
+          "label": "S5",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.67
+        },
+        {
+          "label": "S6",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.604
+        },
+        {
+          "label": "S7",
+          "filename": "大模型与Transformer笔记.txt",
+          "score": 0.602
+        },
+        {
+          "label": "S8",
+          "filename": "神经网络与深度学习笔记.txt",
+          "score": 0.6
+        }
+      ],
+      "answer_chars": 896,
+      "citation_count": 14,
+      "refused": false,
+      "first_token_ms": 825.7,
+      "total_ms": 5002.1,
+      "passed": true
+    },
+    {
+      "query": "红烧肉怎么做才能肥而不腻？",
+      "expect": "refuse",
+      "retrieval_source_count": 0,
+      "retrieval_sources": [],
+      "answer_chars": 318,
+      "citation_count": 0,
+      "refused": true,
+      "first_token_ms": 3283.5,
+      "total_ms": 4256.7,
+      "borderline_retrieval": false,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 评测报告 · 学习助手</title>
+<style>
+body { margin: 0; background: #f5f7fb; color: #1f2937; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 34px 0 12px; border-left: 4px solid #2563eb; padding-left: 10px; }
+.sub { color: #6b7280; font-size: 13px; margin-bottom: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.card .k { color: #6b7280; font-size: 12px; }
+.card .v { font-size: 22px; font-weight: 700; margin-top: 4px; color: #111827; }
+.card .d { font-size: 12px; margin-top: 4px; color: #059669; }
+.card .d.warn { color: #b45309; }
+.best { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #eef1f6; text-align: left; }
+th { background: #f1f5f9; font-weight: 600; }
+tr.best td { background: #eff6ff; font-weight: 600; }
+.panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; }
+.note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.7; }
+code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.small { font-size: 12px; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RAG 检索与问答评测报告</h1>
+  <div class="sub">私有知识库学习助手 · 自建金标 · 78 条 query / 72 个 gold span ·
+  语料 6 份文档 / 361 chunks · 生成于 2026-11-14 13:12:11</div>
+
+  <div class="note"><b>结论：</b>已在生产侧落地：chunk_size=300、chunk_overlap=56、k=4、score_threshold=0.5，并重建索引（361 个 chunk）；Recall@4 由 64.52% 提升到 80.65%（+16.13pp），nDCG@4 +14.75pp，库外拒答准确率由 18.75% 提升到 93.75%（+75.00pp）。 阈值专项标定发现旧阈值 0.30 在语料扩容后几乎不拒答（库外拒答准确率仅 18.75%），在库内误拒率 ≤5% 约束下把阈值标定为 0.50后，库外拒答准确率升到 93.75%、库内误拒率仍为 0.00%。<br>
+  <span class="small">消融 11 组配置，检索阶段 11.0s，总耗时 172.01s；
+  所有配置统一在 k=4 口径下比较。写回状态：{&quot;written&quot;: true, &quot;needs_rebuild&quot;: false, &quot;already_applied&quot;: true, &quot;changed&quot;: {&quot;chunk_size&quot;: 300, &quot;chunk_overlap&quot;: 56, &quot;k&quot;: 4, &quot;score_threshold&quot;: 0.5}, &quot;production_chunks&quot;: 361, &quot;backup_path&quot;: &quot;D:\\Document\\deepseek-harness\\dsh1\\chroma_db.bak800&quot;, &quot;rebuilt_at&quot;: &quot;2026-11-14 13:04:09&quot;, &quot;reason&quot;: &quot;已回写生产配置并重建索引（见 evaluation/results/production_rebuild.json）&quot;, &quot;recommended_retrieval_params&quot;: {&quot;k&quot;: 4, &quot;score_threshold&quot;: 0.5, &quot;note&quot;: &quot;若暂不重建索引，可先只改 k / score_threshold 获得部分收益（同切块口径）&quot;}}<br>
+  同口径（无需重建索引）最优检索参数：{&quot;label&quot;: &quot;th0.50(800/150,k=4,th=0.50)&quot;, &quot;chunk_size&quot;: 800, &quot;chunk_overlap&quot;: 150, &quot;k&quot;: 4, &quot;threshold&quot;: 0.5, &quot;n_chunks&quot;: 117, &quot;composite_score&quot;: 0.667718}</span></div>
+
+  <h2>核心指标卡片</h2>
+  <div class="cards"><div class="card best"><div class="k">Recall@4</div><div class="v">80.65%</div><div class="d">基线 64.52%，+16.13pp</div></div><div class="card"><div class="k">Precision@4</div><div class="v">22.58%</div><div class="d">基线 17.74%，+4.84pp</div></div><div class="card"><div class="k">MRR</div><div class="v">0.6989</div><div class="d">基线 0.5470</div></div><div class="card"><div class="k">nDCG@4</div><div class="v">68.82%</div><div class="d">基线 54.08%，+14.75pp</div></div><div class="card"><div class="k">Hit@4</div><div class="v">83.87%</div><div class="d">基线 69.35%</div></div><div class="card"><div class="k">MAP@4</div><div class="v">64.05%</div><div class="d">基线 49.40%</div></div><div class="card"><div class="k">库外拒答准确率</div><div class="v">93.75%</div><div class="d">基线 18.75%</div></div><div class="card"><div class="k">库内误拒率</div><div class="v">0.00%</div><div class="d warn">基线 0.00%</div></div><div class="card"><div class="k">引用支撑正确率</div><div class="v">27.71%</div><div class="d">引用出现率 100.00%</div></div><div class="card"><div class="k">首 token P50</div><div class="v">1656 ms</div><div class="d">总响应 P50 4533 ms</div></div><div class="card"><div class="k">语料 chunk 数</div><div class="v">361</div><div class="d">6 份文档 / 74189 字符</div></div><div class="card"><div class="k">金标 query 数</div><div class="v">78</div><div class="d">库内 62 + 库外 16</div></div></div>
+
+  <h2>基线 vs 最优配置对比图</h2>
+  <div class="panel">
+    <div class="small" style="margin-bottom:8px">灰色 = 基线（800/150/k=4/th=0.30），蓝色 = 最优（300/56/k=4/th=0.50）</div>
+    <svg viewBox="0 0 760 254" width="100%" height="254" role="img" aria-label="基线 vs 最优对比图"><text x="130" y="14" font-size="11" fill="#6b7280">基线</text><text x="176" y="14" font-size="11" fill="#2563eb">最优</text><text x="0" y="44" font-size="13" fill="#374151">Recall@4</text><rect x="130" y="30" width="361.29016" height="12" rx="3" fill="#cbd5e1"/><rect x="130" y="48" width="451.61312" height="12" rx="3" fill="#2563eb"/><text x="497.29016" y="40" font-size="11" fill="#64748b">64.5%</text><text x="587.61312" y="58" font-size="11" fill="#2563eb">80.6%</text><text x="0" y="90" font-size="13" fill="#374151">Precision@4</text><rect x="130" y="76" width="99.35463999999999" height="12" rx="3" fill="#cbd5e1"/><rect x="130" y="94" width="126.45136000000001" height="12" rx="3" fill="#2563eb"/><text x="235.35464" y="86" font-size="11" fill="#64748b">17.7%</text><text x="262.45136" y="104" font-size="11" fill="#2563eb">22.6%</text><text x="0" y="136" font-size="13" fill="#374151">nDCG@4</text><rect x="130" y="122" width="302.82784000000004" height="12" rx="3" fill="#cbd5e1"/><rect x="130" y="140" width="385.41048" height="12" rx="3" fill="#2563eb"/><text x="438.82784000000004" y="132" font-size="11" fill="#64748b">54.1%</text><text x="521.41048" y="150" font-size="11" fill="#2563eb">68.8%</text><text x="0" y="182" font-size="13" fill="#374151">MRR</text><rect x="130" y="168" width="306.34407999999996" height="12" rx="3" fill="#cbd5e1"/><rect x="130" y="186" width="391.398" height="12" rx="3" fill="#2563eb"/><text x="442.34407999999996" y="178" font-size="11" fill="#64748b">54.7%</text><text x="527.398" y="196" font-size="11" fill="#2563eb">69.9%</text><text x="0" y="228" font-size="13" fill="#374151">Hit@4</text><rect x="130" y="214" width="388.38688" height="12" rx="3" fill="#cbd5e1"/><rect x="130" y="232" width="469.6776" height="12" rx="3" fill="#2563eb"/><text x="524.38688" y="224" font-size="11" fill="#64748b">69.4%</text><text x="605.6776" y="242" font-size="11" fill="#2563eb">83.9%</text></svg>
+  </div>
+
+  <h2>消融实验</h2>
+  <div class="panel" style="margin-bottom:14px"><svg viewBox="0 0 780 384" width="100%" height="384" role="img" aria-label="消融实验 Recall 柱状图"><text x="0" y="20" font-size="12" fill="#374151">baseline(800/150,k=4,th=0.30)</text><rect x="210" y="8" width="399.9996280001786" height="16" rx="3" fill="#93c5fd"/><text x="615.9996280001785" y="21" font-size="11" fill="#374151">64.52%</text><text x="0" y="54" font-size="12" fill="#374151">chunk300(300/56,k=4,th=0.30)</text><rect x="210" y="42" width="500.00000000000006" height="16" rx="3" fill="#93c5fd"/><text x="716.0" y="55" font-size="11" fill="#374151">80.65%</text><text x="0" y="88" font-size="12" fill="#374151">chunk500(500/94,k=4,th=0.30)</text><rect x="210" y="76" width="429.9995536002143" height="16" rx="3" fill="#93c5fd"/><text x="645.9995536002143" y="89" font-size="11" fill="#374151">69.35%</text><text x="0" y="122" font-size="12" fill="#374151">k3(800/150,k=3,th=0.30)</text><rect x="210" y="110" width="375.00000000000006" height="16" rx="3" fill="#93c5fd"/><text x="591.0" y="123" font-size="11" fill="#374151">60.48%</text><text x="0" y="156" font-size="12" fill="#374151">k5(800/150,k=5,th=0.30)</text><rect x="210" y="144" width="399.9996280001786" height="16" rx="3" fill="#93c5fd"/><text x="615.9996280001785" y="157" font-size="11" fill="#374151">64.52%</text><text x="0" y="190" font-size="12" fill="#374151">th0.40(800/150,k=4,th=0.40)</text><rect x="210" y="178" width="399.9996280001786" height="16" rx="3" fill="#93c5fd"/><text x="615.9996280001785" y="191" font-size="11" fill="#374151">64.52%</text><text x="0" y="224" font-size="12" fill="#374151">th0.50(800/150,k=4,th=0.50)</text><rect x="210" y="212" width="399.9996280001786" height="16" rx="3" fill="#93c5fd"/><text x="615.9996280001785" y="225" font-size="11" fill="#374151">64.52%</text><text x="0" y="258" font-size="12" fill="#374151">th0.55(800/150,k=4,th=0.55)</text><rect x="210" y="246" width="375.00000000000006" height="16" rx="3" fill="#93c5fd"/><text x="591.0" y="259" font-size="11" fill="#374151">60.48%</text><text x="0" y="292" font-size="12" fill="#374151">combo300th0.40(300/56,k=4,th=0.40)</text><rect x="210" y="280" width="500.00000000000006" height="16" rx="3" fill="#93c5fd"/><text x="716.0" y="293" font-size="11" fill="#374151">80.65%</text><text x="0" y="326" font-size="12" fill="#374151">combo300th0.50(300/56,k=4,th=0.50)</text><rect x="210" y="314" width="500.00000000000006" height="16" rx="3" fill="#2563eb"/><text x="716.0" y="327" font-size="11" fill="#374151">80.65%</text><text x="0" y="360" font-size="12" fill="#374151">combo500th0.55(500/94,k=4,th=0.55)</text><rect x="210" y="348" width="419.9995784002024" height="16" rx="3" fill="#93c5fd"/><text x="635.9995784002024" y="361" font-size="11" fill="#374151">67.74%</text></svg></div>
+  <table>
+    <thead><tr><th>配置</th><th>chunk</th><th>k</th><th>阈值</th><th>Recall@4</th><th>Precision@4</th><th>MRR</th><th>nDCG@4</th><th>Hit@4</th><th>库外拒答率</th><th>库内误拒率</th></tr></thead>
+    <tbody><tr><td>baseline(800/150,k=4,th=0.30)</td><td>800/150</td><td>4</td><td>0.30</td><td>64.52%</td><td>17.74%</td><td>0.5470</td><td>54.08%</td><td>69.35%</td><td>18.75%</td><td>0.00%</td></tr><tr><td>chunk300(300/56,k=4,th=0.30)</td><td>300/56</td><td>4</td><td>0.30</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>83.87%</td><td>6.25%</td><td>0.00%</td></tr><tr><td>chunk500(500/94,k=4,th=0.30)</td><td>500/94</td><td>4</td><td>0.30</td><td>69.35%</td><td>19.35%</td><td>0.6102</td><td>60.46%</td><td>74.19%</td><td>6.25%</td><td>0.00%</td></tr><tr><td>k3(800/150,k=3,th=0.30)</td><td>800/150</td><td>3</td><td>0.30</td><td>60.48%</td><td>16.53%</td><td>0.5349</td><td>52.26%</td><td>64.52%</td><td>18.75%</td><td>0.00%</td></tr><tr><td>k5(800/150,k=5,th=0.30)</td><td>800/150</td><td>5</td><td>0.30</td><td>64.52%</td><td>17.74%</td><td>0.5470</td><td>54.08%</td><td>69.35%</td><td>18.75%</td><td>0.00%</td></tr><tr><td>th0.40(800/150,k=4,th=0.40)</td><td>800/150</td><td>4</td><td>0.40</td><td>64.52%</td><td>17.74%</td><td>0.5470</td><td>54.08%</td><td>69.35%</td><td>68.75%</td><td>0.00%</td></tr><tr><td>th0.50(800/150,k=4,th=0.50)</td><td>800/150</td><td>4</td><td>0.50</td><td>64.52%</td><td>17.74%</td><td>0.5470</td><td>54.08%</td><td>69.35%</td><td>93.75%</td><td>0.00%</td></tr><tr><td>th0.55(800/150,k=4,th=0.55)</td><td>800/150</td><td>4</td><td>0.55</td><td>60.48%</td><td>16.53%</td><td>0.5309</td><td>51.42%</td><td>66.13%</td><td>100.00%</td><td>0.00%</td></tr><tr><td>combo300th0.40(300/56,k=4,th=0.40)</td><td>300/56</td><td>4</td><td>0.40</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>83.87%</td><td>37.50%</td><td>0.00%</td></tr><tr class="best"><td>combo300th0.50(300/56,k=4,th=0.50)</td><td>300/56</td><td>4</td><td>0.50</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>83.87%</td><td>93.75%</td><td>0.00%</td></tr><tr><td>combo500th0.55(500/94,k=4,th=0.55)</td><td>500/94</td><td>4</td><td>0.55</td><td>67.74%</td><td>18.95%</td><td>0.6022</td><td>59.44%</td><td>72.58%</td><td>100.00%</td><td>1.61%</td></tr></tbody>
+  </table>
+
+  <h2>混合检索对照实验（试探后未采用）</h2>
+  <div class="note">字符 bigram BM25 + RRF 混合检索的 Recall@4 为 79.03%（纯向量 80.65%，-1.61pp），nDCG@4 71.45%（+2.62pp），检索耗时 P50 0.28ms（纯向量 0.04ms，+0.24ms）。混合检索让 nDCG@4 +2.62pp、MRR +0.0376，但 Recall@4 反而下降 1.61pp，且检索耗时 P50 增加 +0.24ms：字面 bigram 的精确匹配把一部分语义相近但用词不同的片段挤出 top-4，收益不足以抵消召回损失，最终未采用，线上仍用纯向量检索。</div>
+  <table style="margin-top:12px">
+    <thead><tr><th>方案</th><th>Recall@4</th><th>nDCG@4</th><th>MRR</th><th>检索耗时 P50 (ms)</th><th>库外拒答准确率</th></tr></thead>
+    <tbody>
+      <tr><td>纯向量（线上）</td><td>80.65%</td><td>68.82%</td>
+      <td>0.6989</td><td>0.04</td><td>93.75%</td></tr>
+      <tr><td>字符 bigram BM25 + RRF</td><td>79.03%</td><td>71.45%</td>
+      <td>0.7366</td><td>0.28</td><td>93.75%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>阈值专项标定（拒答）</h2>
+  <div class="note">旧阈值 0.30 在语料扩容后几乎不拒答（基线库外拒答准确率仅 18.75%）。
+  在最优切块（300/56）上扫描阈值，以「库内误拒率 ≤ 5%」为约束、库外拒答准确率最高为目标，
+  选定阈值 <b>0.50</b>。</div>
+  <table style="margin-top:12px">
+    <thead><tr><th>阈值</th><th>Recall@4</th><th>Precision@4</th><th>MRR</th><th>nDCG@4</th><th>库外拒答准确率</th><th>库内误拒率</th><th>结论</th></tr></thead>
+    <tbody><tr><td>0.30</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>6.25%</td><td>0.00%</td><td>满足误拒约束</td></tr><tr><td>0.35</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>25.00%</td><td>0.00%</td><td>满足误拒约束</td></tr><tr><td>0.40</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>37.50%</td><td>0.00%</td><td>满足误拒约束</td></tr><tr><td>0.45</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>81.25%</td><td>0.00%</td><td>满足误拒约束</td></tr><tr><td>0.50</td><td>80.65%</td><td>22.58%</td><td>0.6989</td><td>68.82%</td><td>93.75%</td><td>0.00%</td><td>★ 选定</td></tr></tbody>
+  </table>
+
+  <h2>答案级评测（真实 ReactAgent）</h2>
+  <div class="cards" style="margin-bottom:14px">
+    <div class="card"><div class="k">引用出现率</div><div class="v">100.00%</div></div>
+    <div class="card"><div class="k">引用支撑正确率</div><div class="v">27.71%</div></div>
+    <div class="card"><div class="k">库外拒答率</div><div class="v">100.00%</div></div>
+    <div class="card"><div class="k">库内误拒率</div><div class="v">10.00%</div></div>
+    <div class="card"><div class="k">样本数 / error</div><div class="v">30 / 0</div></div>
+  </div>
+  <table>
+    <thead><tr><th>id</th><th>query</th><th>状态</th><th>引用支撑</th><th>首 token(ms)</th><th>总响应(ms)</th></tr></thead>
+    <tbody><tr><td>q004</td><td>Chroma 的内存模式和持久模式在使用上有什么区别？</td><td>正常</td><td>1/1</td><td>939</td><td>3101</td></tr>
+<tr><td>q001</td><td>RAG 系统的一次性投入和长期运行分别包含哪些成本？</td><td>正常</td><td>1/3</td><td>1171</td><td>4307</td></tr>
+<tr><td>q009</td><td>Transformer 里前馈网络 FFN 的隐层维度通常是多少，结构是怎样的？</td><td>正常</td><td>1/2</td><td>1917</td><td>3741</td></tr>
+<tr><td>q008</td><td>正弦位置编码的具体公式怎么写？</td><td>正常</td><td>1/3</td><td>2155</td><td>3841</td></tr>
+<tr><td>q024</td><td>多轮聊天聊久了上下文太长，截断的时候容易踩什么坑？</td><td>正常</td><td>1/4</td><td>1012</td><td>6186</td></tr>
+<tr><td>q023</td><td>Agent 调工具的时候报错了，一般怎么处理才不会把整个对话搞崩？</td><td>正常</td><td>2/6</td><td>943</td><td>6250</td></tr>
+<tr><td>q022</td><td>检索结果总是跑题，k 和相似度阈值应该怎么一起调？</td><td>正常</td><td>1/4</td><td>1299</td><td>5806</td></tr>
+<tr><td>q029</td><td>微调时 LoRA 的 rank 和 alpha 一般怎么定？</td><td>正常</td><td>1/3</td><td>610</td><td>4533</td></tr>
+<tr><td>q034</td><td>稠密向量检索与稀疏检索融合（混合检索）加上 cross-encoder 重排的两阶段方案是怎么组织的？</td><td>正常</td><td>1/4</td><td>3061</td><td>6141</td></tr>
+<tr><td>q039</td><td>BF16、FP16 和 INT8/INT4 这些数值格式有什么区别，量化公式怎么写？</td><td>正常</td><td>1/4</td><td>787</td><td>9053</td></tr>
+<tr><td>q033</td><td>文档切分粒度（chunk size）与重叠窗口（overlap）的调参流程是怎样的？</td><td>正常</td><td>1/4</td><td>1044</td><td>6523</td></tr>
+<tr><td>q040</td><td>L1 正则与 L2 权重衰减在效果和梯度上有什么不同？</td><td>正常</td><td>1/3</td><td>2706</td><td>5056</td></tr>
+<tr><td>q044</td><td>评估 RAG 检索效果和评估分类模型，分别应该看哪些指标？</td><td>正常</td><td>1/6</td><td>978</td><td>7050</td></tr>
+<tr><td>q046</td><td>部署大模型和 RAG 服务时，显存占用和单请求成本分别怎么估算？</td><td>正常</td><td>2/7</td><td>873</td><td>8052</td></tr>
+<tr><td>q051</td><td>困惑度（PPL）和学习曲线分别能诊断模型的什么问题？</td><td>正常</td><td>2/5</td><td>832</td><td>5653</td></tr>
+<tr><td>q047</td><td>做对比实验时要固定哪些条件？时间序列数据划分又要注意什么？</td><td>正常</td><td>2/5</td><td>903</td><td>7649</td></tr>
+<tr><td>q062</td><td>总结分类模型常用评估指标及其适用场景。</td><td>正常</td><td>1/6</td><td>4557</td><td>8101</td></tr>
+<tr><td>q053</td><td>总结一下 RAG 中切块参数的选择依据和调优流程。</td><td>正常</td><td>2/3</td><td>1849</td><td>4020</td></tr>
+<tr><td>q056</td><td>归纳一下 RAG 拒答策略的设计要点。</td><td>正常</td><td>0/4</td><td>2527</td><td>5456</td></tr>
+<tr><td>q058</td><td>概括大模型预训练与微调的范式及常见坑。</td><td>正常</td><td>0/6</td><td>792</td><td>7624</td></tr>
+<tr><td>q076</td><td>股票 K 线图里的均线怎么看？</td><td>拒答</td><td>0/3</td><td>2585</td><td>4513</td></tr>
+<tr><td>q066</td><td>中国最长的河流是哪一条？</td><td>拒答</td><td>—</td><td>3113</td><td>4047</td></tr>
+<tr><td>q070</td><td>番茄炒蛋先炒鸡蛋还是先炒番茄？</td><td>拒答</td><td>—</td><td>3375</td><td>4410</td></tr>
+<tr><td>q072</td><td>从北京坐高铁到上海大约需要多长时间？</td><td>拒答</td><td>—</td><td>1532</td><td>2574</td></tr>
+<tr><td>q067</td><td>第一次办理护照需要准备哪些材料？</td><td>拒答</td><td>—</td><td>1656</td><td>2769</td></tr>
+<tr><td>q063</td><td>红烧肉怎么做才能肥而不腻？</td><td>拒答</td><td>—</td><td>2867</td><td>4347</td></tr>
+<tr><td>q065</td><td>2026 年世界杯冠军是哪支球队？</td><td>拒答</td><td>—</td><td>3914</td><td>5351</td></tr>
+<tr><td>q069</td><td>第二次世界大战结束于哪一年？</td><td>拒答</td><td>—</td><td>2499</td><td>4074</td></tr>
+<tr><td>q068</td><td>光速在真空中大约是多少？</td><td>拒答</td><td>—</td><td>2051</td><td>2708</td></tr>
+<tr><td>q075</td><td>猫为什么害怕黄瓜？</td><td>拒答</td><td>—</td><td>3196</td><td>4418</td></tr></tbody>
+  </table>
+
+  <h2>Top-10 badcase（最优配置）</h2>
+  <table>
+    <thead><tr><th>#</th><th>query</th><th>类型</th><th>Recall</th><th>命中 span</th><th>检索到的片段</th></tr></thead>
+    <tbody><tr><td>1</td><td>评估 RAG 检索效果和评估分类模型，分别应该看哪些指标？</td><td>跨文档多跳</td><td>0.00%</td><td>0/2</td><td>大模型与Transformer笔记.txt@12547 <span class="small">(score 0.663 / 重叠 0)</span><br>统计学习方法笔记.txt@15725 <span class="small">(score 0.663 / 重叠 0)</span><br>大模型与Transformer笔记.txt@12732 <span class="small">(score 0.663 / 重叠 0)</span></td></tr><tr><td>2</td><td>自注意力和 LSTM 这类循环结构相比，在长序列的计算与信息流动上有什么不同？</td><td>跨文档多跳</td><td>0.00%</td><td>0/2</td><td>大模型与Transformer笔记.txt@1503 <span class="small">(score 0.647 / 重叠 0)</span><br>大模型与Transformer笔记.txt@331 <span class="small">(score 0.632 / 重叠 0)</span><br>大模型与Transformer笔记.txt@918 <span class="small">(score 0.627 / 重叠 0)</span></td></tr><tr><td>3</td><td>聚类簇数 k 和检索返回条数 k 分别该用什么方法确定？</td><td>跨文档多跳</td><td>0.00%</td><td>0/2</td><td>统计学习方法笔记.txt@13957 <span class="small">(score 0.753 / 重叠 0)</span><br>统计学习方法笔记.txt@13410 <span class="small">(score 0.685 / 重叠 0)</span><br>统计学习方法笔记.txt@14120 <span class="small">(score 0.647 / 重叠 0)</span></td></tr><tr><td>4</td><td>类别很不平衡时，为什么准确率会误导人？</td><td>单点事实</td><td>0.00%</td><td>0/1</td><td>统计学习方法笔记.txt@7073 <span class="small">(score 0.673 / 重叠 0)</span><br>统计学习方法笔记.txt@9170 <span class="small">(score 0.658 / 重叠 0)</span><br>统计学习方法笔记.txt@17131 <span class="small">(score 0.646 / 重叠 0)</span></td></tr><tr><td>5</td><td>给大模型的返回结果做缓存，有什么风险要注意？</td><td>口语化改写</td><td>0.00%</td><td>0/1</td><td>RAG与Agent应用实践.txt@16864 <span class="small">(score 0.633 / 重叠 0)</span><br>RAG与Agent应用实践.txt@17188 <span class="small">(score 0.622 / 重叠 0)</span><br>神经网络与深度学习笔记.txt@16348 <span class="small">(score 0.617 / 重叠 0)</span></td></tr><tr><td>6</td><td>同一个问题问几次，大模型给的答案不一样，怎么让它稳定下来？</td><td>口语化改写</td><td>0.00%</td><td>0/1</td><td>大模型与Transformer笔记.txt@0 <span class="small">(score 0.626 / 重叠 0)</span><br>大模型与Transformer笔记.txt@18075 <span class="small">(score 0.616 / 重叠 0)</span><br>RAG与Agent应用实践.txt@15938 <span class="small">(score 0.609 / 重叠 0)</span></td></tr><tr><td>7</td><td>归纳一下 RAG 拒答策略的设计要点。</td><td>章节总结</td><td>0.00%</td><td>0/1</td><td>RAG与Agent应用实践.txt@15938 <span class="small">(score 0.663 / 重叠 0)</span><br>RAG与Agent应用实践.txt@9145 <span class="small">(score 0.652 / 重叠 0)</span><br>RAG与Agent应用实践.txt@4922 <span class="small">(score 0.651 / 重叠 0)</span></td></tr><tr><td>8</td><td>概括大模型预训练与微调的范式及常见坑。</td><td>章节总结</td><td>0.00%</td><td>0/1</td><td>大模型与Transformer笔记.txt@6793 <span class="small">(score 0.748 / 重叠 87)</span><br>统计学习方法笔记.txt@4072 <span class="small">(score 0.664 / 重叠 0)</span><br>大模型与Transformer笔记.txt@8467 <span class="small">(score 0.647 / 重叠 0)</span></td></tr><tr><td>9</td><td>总结常见优化算法的更新规则。</td><td>章节总结</td><td>0.00%</td><td>0/1</td><td>神经网络与深度学习笔记.txt@6250 <span class="small">(score 0.618 / 重叠 0)</span><br>RAG与Agent应用实践.txt@17188 <span class="small">(score 0.616 / 重叠 0)</span><br>统计学习方法笔记.txt@3036 <span class="small">(score 0.608 / 重叠 0)</span></td></tr><tr><td>10</td><td>总结分类模型常用评估指标及其适用场景。</td><td>章节总结</td><td>0.00%</td><td>0/1</td><td>统计学习方法笔记.txt@3036 <span class="small">(score 0.658 / 重叠 0)</span><br>统计学习方法笔记.txt@8968 <span class="small">(score 0.633 / 重叠 0)</span><br>大模型与Transformer笔记.txt@16286 <span class="small">(score 0.633 / 重叠 0)</span></td></tr></tbody>
+  </table>
+
+  <h2>指标口径</h2>
+  <div class="panel small" style="line-height:1.9">
+    相关性判定：gold span 标注在源文件字符区间上，与切块解耦；chunk 支撑 span 当且仅当
+    <code>overlap &gt;= max(40, min(0.5*span_len, 0.5*chunk_len, 300))</code> 字符。<br>
+    Recall@4 = top-4 覆盖的 gold span 占比；Precision@4 = top-4 中相关 chunk 占比（分母固定 k）；
+    MRR = 首个相关 chunk 排名倒数；nDCG = 二值收益 nDCG@4；MAP = 以全库相关 chunk 数为分母的平均精度。<br>
+    库外拒答准确率 = 库外问题检索为空的比例；库内误拒率 = 库内问题检索为空的比例。
+    引用支撑正确率 = 答案 [Sn] 对应来源片段与 gold span 重叠成立的比例。<br>
+    复现：<code>cd dsh1 &amp;&amp; .venv\Scripts\python.exe -m evaluation.run_eval --stage all</code>；金标规范见
+    <code>evaluation/dataset/README.md</code>。
+  </div>
+
+  <h2>局限与后续改进</h2>
+  <div class="panel small" style="line-height:1.95">
+    <ol>
+      <li><b>citation_support_rate 偏低（27.71%）但口径严格</b>：
+        要求被引用 chunk 与 gold span 有足够字符重叠。本轮 83 条引用中 23 条支撑、
+        60 条未支撑；未支撑里 21 条来自同章节、
+        28 条来自同文档其他章节、11 条来自其他文档
+        （按文档维度 86.75% 指向 gold 所在文档）。模型平均每条答案引用
+        4.15 条来源，会把同文档相关正确内容一并标注，而金标只标回答该 query 的最小事实区间——
+        说明<b>引用粒度偏粗</b>是真实待改进点，后续做 citation-aware 提示词与逐句引用评测。</li>
+      <li><b>金标为单人标注</b>：62 条库内 + 16 条库外由同一人标注与复核，缺 Cohen's κ 一致性校验；
+        后续双人独立标注抽检（目标 κ ≥ 0.8）并复盘分歧 span。</li>
+      <li><b>库外样本量小</b>：仅 16 条，拒答准确率 93.75% 的
+        95% Wilson 置信区间约 [72%, 99%]，不能当作线上真实拒答率；后续扩充到 ≥100 条库外问题。</li>
+      <li><b>答案级样本与延迟波动</b>：答案级仅 30 条，首 token / 总响应受网络影响（多次运行 P50 约 1.1~1.7s）；
+        后续固定时段重复 3 次取中位数，并把 P95 与错误率纳入发布门禁。</li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>
