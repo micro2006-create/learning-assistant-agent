@@ -56,6 +56,10 @@ LLM_API_KEY=sk-你的-DeepSeek-API-Key
 4. **批改**：发「1-A 2-C 3-B」→ 自动判分 + 逐题错因。
 5. **解析**：说「解析第 2 题」→ 给出解析和原文依据。
 
+### 没有自己的资料？
+
+`sample_docs/` 里附了 2 份示例笔记（RAG 基础、Agent 基础），拖进左侧上传框即可体验完整流程；示例数据不参与评测金标，仅用于演示。
+
 ## 目录结构
 
 ```
@@ -139,10 +143,9 @@ evaluation/
 
 ### 快速开始（3 分钟跑通）
 
-前置：已完成 `.venv` 依赖安装，且 `data/` 下已有语料（本仓库已自带 6 份文档）。
+前置：已完成 `.venv` 依赖安装，并把语料放进 `data/`（可用 `sample_docs/` 里的示例笔记，或上传自己的资料）。
 
 ```bash
-cd dsh1
 # 1）检索 + 消融（离线，约 10~60s，不调用大模型、不改生产库）
 .venv\Scripts\python.exe -m evaluation.run_eval --stage retrieval
 # 2）答案级（调用真实 ReactAgent，约 2.5 分钟）
@@ -243,5 +246,20 @@ nDCG@4 +2.62pp，检索耗时 P50 0.38ms（纯向量 0.06ms）——排序质量
    不能当作线上真实拒答率；后续应扩充到 ≥100 条库外问题（口语化、时事、跨领域、多轮追问）；
 4. **答案级样本与延迟波动**：答案级仅 30 条，首 token / 总响应受 API 网络波动影响（多次运行 P50 约 1.1~1.7s）；
    后续固定时段重复 3 次取中位数，并把 P95、错误率纳入发布门禁。
+
+## 部署到 Streamlit Community Cloud（可选）
+
+1. 用 GitHub 账号登录 <https://share.streamlit.io>，选择 **New app**；
+2. Repository 选本仓库，Main file path 填 `app.py`；
+3. 在 **Advanced settings → Secrets** 里填：
+
+   ```toml
+   LLM_API_KEY = "sk-你的-DeepSeek-API-Key"
+   ```
+
+4. 部署完成后上传 `sample_docs/` 里的示例笔记即可体验（云端不读 `.env`，代码会优先读环境变量、其次读 `st.secrets`）。
+
+> 说明：Streamlit Cloud 免费实例磁盘非持久化，重启后已上传的资料需要重新上传；生产使用建议把向量库外置。
+
 
 
