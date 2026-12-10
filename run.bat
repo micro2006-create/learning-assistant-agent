@@ -23,8 +23,9 @@ if not exist ".env" (
 
 echo ==========================================================
 echo  Learning Assistant
-echo  URL : http://localhost:8501  (streamlit opens it for you)
+echo  URL : http://localhost:8501  (browser opens in ~3s)
 echo  Stop: press Ctrl+C, or just close this window
 echo ==========================================================
+start "" /b .venv\Scripts\python.exe -c "import time,webbrowser;time.sleep(3);webbrowser.open('http://localhost:8501')"
 .venv\Scripts\python.exe -m streamlit run app.py
 pause

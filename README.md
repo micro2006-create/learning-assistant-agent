@@ -12,6 +12,8 @@
 | 对话模型 | DeepSeek 官方 `deepseek-flash`（OpenAI 兼容协议） |
 | 嵌入模型 | 本地 `BAAI/bge-small-zh-v1.5`（fastembed，离线、免费、不需要任何 Key） |
 | UI | Streamlit 单文件 |
+| API | FastAPI + Uvicorn（`/chat`、`/chat/stream` SSE、`/health`、`/kb/stats`，Pydantic 校验 + Swagger 文档） |
+| 部署 | Dockerfile（python:3.11-slim，可挂载向量库与本地模型缓存复用） |
 | 配置 | `config/*.yml` 放参数，`.env` 只放 API Key |
 
 ## 快速开始
@@ -60,10 +62,52 @@ LLM_API_KEY=sk-你的-DeepSeek-API-Key
 
 `sample_docs/` 里附了 2 份示例笔记（RAG 基础、Agent 基础），拖进左侧上传框即可体验完整流程；示例数据不参与评测金标，仅用于演示。
 
+## HTTP API 与 Docker
+
+除 Streamlit 页面外，项目还提供一个 **FastAPI** 服务，把 RAG / Agent 能力暴露为 HTTP 接口（同一套检索、拒答、引用逻辑）。
+
+### 本地启动
+
+```bat
+run_api.bat
+REM 或
+.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+打开 <http://127.0.0.1:8000/docs> 查看 Swagger 文档并直接调试。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/health` | 健康检查 |
+| GET | `/kb/stats` | 知识库统计（文档数 / 片段数） |
+| POST | `/chat` | 一次性返回：`{"question": "...", "session_id": "u1"}` |
+| POST | `/chat/stream` | SSE 流式输出（`data: {"delta": "..."}`） |
+
+```bash
+curl -s http://127.0.0.1:8000/health
+curl -s -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "{\"question\":\"自注意力机制怎么计算？\",\"session_id\":\"demo\"}"
+```
+
+### Docker
+
+```bash
+docker build -t learning-assistant-api .
+docker run --rm -p 8000:8000 --env-file .env learning-assistant-api
+```
+
+首次启动容器会在后台自动把 `data/` 里的资料入库（约 1~2 分钟）。如需保留索引、避免重复入库，挂载向量库、去重记录与本地模型缓存：
+
+```bash
+docker run --rm -p 8000:8000 --env-file .env -v "$PWD/chroma_db:/app/chroma_db" -v "$PWD/md5.txt:/app/md5.txt" -v "$PWD/data/models:/app/data/models" learning-assistant-api
+```
+
+> Windows PowerShell 注意：`-v` 用绝对路径，如 `-v "${PWD}\chroma_db:/app/chroma_db"`。
+
 ## 目录结构
 
 ```
 ├── app.py                  # Streamlit 入口（聊天 / 上传 / 知识库 / 来源卡片）
+├── main.py                 # FastAPI 入口（/chat、/chat/stream、/health、/kb/stats）
 ├── agent/
 │   ├── react_agent.py      # Agent 组装与流式问答
 │   └── tools/
@@ -82,7 +126,10 @@ LLM_API_KEY=sk-你的-DeepSeek-API-Key
 ├── chroma_db/              # 向量库（运行时）
 ├── .env                    # API Key（运行时，不提交）
 ├── requirements.txt
-├── run.bat                 # 一键启动
+├── run.bat                 # 一键启动（Streamlit）
+├── run_api.bat             # 一键启动（HTTP API）
+├── Dockerfile              # 镜像构建（python:3.11-slim）
+├── .dockerignore
 └── README.md
 ```
 

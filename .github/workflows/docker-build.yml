@@ -1,0 +1,32 @@
+name: docker-build
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: |
+          docker build -t learning-assistant-api:ci \
+            --build-arg PIP_INDEX_URL=https://pypi.org/simple .
+
+      - name: Show image size
+        run: docker images learning-assistant-api:ci
+
+      - name: Smoke test (container starts, /health responds)
+        run: |
+          docker run -d --name api -p 8000:8000 -e LLM_API_KEY=dummy learning-assistant-api:ci
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs api | tail -40
+          docker rm -f api
+          test "$ok" = "1"
